@@ -1,12 +1,12 @@
 # CanteiroPulse: estudo de referência e plano da versão web
 
-Versão 1.1, de 11/12/2026 (sem orçamento: só cotação). É um documento interno e não foi publicado.
+Versão 1.2, de 11/12/2026: o orçamento é IMPORTADO (não montado) e vira a base de tudo. É um documento interno e não foi publicado.
 
 ## 1. Resumo
 
 - O **SeObra** (seobra.com.br) é um **programa de orçamento**, não de planejamento. Ele é forte em tabelas oficiais (SINAPI, SEINFRA/CE e mais 28 bases), BDI, composições, importação de Excel e plugin para o Revit. Do lado do planejamento, só tem o cronograma físico-financeiro.
 - O planejamento e o controle de obra que você quer (cronograma, avanço, curva S, diário de obra) aparecem em **outros** sistemas: Prevision, Sienge Construpoint, Vobi, OrçaFascio. Nenhum deles mostra preço publicamente.
-- **Decisão de 11/12/2026: o CanteiroPulse não faz orçamento.** Ele faz planejamento, controle da obra e **cotação** com fornecedores. O orçamento (SINAPI, SEINFRA-CE, BDI, composições) fica no **OrçaCore**.
+- **Decisão de 11/12/2026 (revista): o CanteiroPulse não MONTA orçamento, mas IMPORTA o orçamento pronto em Excel** e o destrincha: estrutura do planejamento, composições e insumos com quantidade e preço de referência, prontos para cotar. Montar orçamento continua sendo trabalho do **OrçaCore** (ou de qualquer outro programa, como o SeObra).
 - **Oportunidade do CanteiroPulse**: planejamento e controle de campo simples, na web, com cotação embutida, preço público e acessível a pequenas construtoras e engenheiros autônomos. O SeObra serve só de referência de produto web (planos, cadastro, site), não de funções.
 - O ObraControl já cobre boa parte da base: multiempresa, obras, atividades com %, cotações, despesas, pendências, relatórios em PDF e três idiomas. O módulo de orçamento do ObraControl sai do CanteiroPulse. O que falta é o **núcleo de planejamento**.
 
@@ -111,6 +111,36 @@ O "?" quer dizer que a informação não foi confirmada no site oficial. As font
   - Diário de obra que funciona no navegador do celular, sem instalar nada (PWA).
   - Relatório semanal para o cliente em um clique.
 
+## 4.1 Fluxo central: importar e destrinchar o orçamento
+
+É o fluxo que você descreveu em 11/12/2026, e todo o resto depende dele.
+
+```
+Orçamento em Excel (SEINFRA, SINAPI, próprio...)
+   │ 1. importar: reconhece as colunas (item, código, fonte, descrição, unidade, quantidade, preço)
+   ▼
+Estrutura da obra (EAP): grupos do orçamento = etapas; itens = serviços
+   │ 2. destrinchar cada serviço pela composição
+   │    (vem do próprio Excel, se ele tiver as analíticas, ou da base SEINFRA/SINAPI da data-base)
+   ▼
+Insumos por serviço: quantidade = quantidade do serviço × coeficiente
+   │ 3. consolidar
+   ▼
+Lista de insumos da obra (material, mão de obra, equipamento), com o preço de referência
+   │ 4. cotar com fornecedores
+   ▼
+Previsto (orçamento) × cotado (fornecedor) × realizado (despesa), por insumo e por serviço
+   │ 5. planejar
+   ▼
+Cronograma: duração sugerida pelas horas de mão de obra da composição ÷ tamanho da equipe;
+Gantt, curva S, medições e diário de obra
+```
+
+- **O orçamento importado fica travado** (só leitura). Se o orçamento mudar, você reimporta e vira uma revisão nova, com a comparação entre as duas.
+- **Exemplo:** o serviço "Alvenaria de bloco cerâmico, 210 m²" é destrinchado em blocos, argamassa, pedreiro (h) e servente (h). Os blocos de todos os serviços da obra são somados numa linha só, que vai para a cotação. A cotação aprovada mostra quanto ficou acima ou abaixo do preço da SEINFRA.
+- **Diferencial:** as horas de pedreiro e de servente que vêm da composição sugerem a duração de cada serviço no cronograma. Nenhum dos concorrentes estudados anuncia isso.
+- **O que isto traz de volta:** a coluna "previsto" volta, agora vinda do orçamento importado (cotado × previsto × realizado).
+
 ## 5. Módulos: o que já existe e o que falta
 
 | Módulo | No ObraControl | O que fazer no CanteiroPulse |
@@ -154,13 +184,15 @@ O "?" quer dizer que a informação não foi confirmada no site oficial. As font
 | Etapa | Entrega | Pronto quando |
 | --- | --- | --- |
 | 0 | Cópia do ObraControl em `C:\dev\canteiropulse`, com nome, logotipo e Git novos | Sistema sobe com o nome novo e os testes passam |
-| 1 | EAP, cronograma, dependências, caminho crítico e Gantt | Crio uma obra, monto ou importo o cronograma e arrasto tarefas |
-| 2 | Linha de base, físico-financeiro e curva S | Curva S previsto × real no painel |
-| 3 | Medições e boletim em PDF | Medição fechada atualiza o avanço e a curva |
-| 4 | Diário de obra no celular (PWA, offline) | Diário salvo sem internet sobe sozinho depois |
-| 5 | Cotação ligada ao cronograma e importação de valores por planilha | Atividade com material a comprar gera aviso de cotação e a cotação aprovada vira despesa |
-| 6 | Site de marketing, planos e cadastro com teste (local) | Site completo no seu PC, aprovado por você |
-| 7 | Relatório do cliente e alertas por regras | Relatório semanal em PDF e alertas no sino |
+| 0b | Retirar o módulo de MONTAR orçamento (feito em 11/12/2026) | 215 testes verdes |
+| 1 | **Importar orçamento do Excel** e montar a EAP (etapas e serviços), com tela de conferência antes de confirmar | Importo um orçamento real seu e a estrutura sai certa, com total igual ao do Excel |
+| 2 | **Destrinchar:** composições (do Excel ou da base SEINFRA/SINAPI) e lista consolidada de insumos | Cada serviço mostra os insumos; a soma dos insumos × preço bate com o preço unitário do serviço |
+| 3 | **Cotar por insumo:** gerar cotação a partir da lista; previsto × cotado × realizado | Cotação aprovada mostra a diferença para o preço da tabela, por insumo e por serviço |
+| 4 | Cronograma, dependências, caminho crítico e Gantt, com duração sugerida pelas horas de mão de obra | Cronograma gerado a partir dos serviços importados |
+| 5 | Linha de base, físico-financeiro e curva S | Curva S previsto × real no painel |
+| 6 | Medições e boletim em PDF | Medição fechada atualiza o avanço e a curva |
+| 7 | Diário de obra no celular (PWA, offline) | Diário salvo sem internet sobe sozinho depois |
+| 8 | Site de marketing, cadastro (local), relatório do cliente e alertas | Site no seu PC, aprovado por você |
 
 Cada etapa termina com testes verdes, capturas de tela e uma pausa para sua aprovação, como no TCC.
 

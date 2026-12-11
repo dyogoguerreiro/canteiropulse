@@ -4,9 +4,10 @@ SaaS web multiempresa de **planejamento e controle de obras** (cronograma, Gantt
 Nasceu como cópia do ObraControl (TCC, intacto em `C:\dev\obracontrol`) em 11/12/2026. Explicar decisões de forma didática, em pt-BR, com caminhos completos.
 
 ## Decisões do produto (usuário, 11/12/2026)
-- **Não faz orçamento, apenas cotação.** Orçamento, SINAPI, SEINFRA-CE, BDI e composições ficam no **OrçaCore** (produto separado, depois).
-- O módulo de orçamento herdado do ObraControl será **retirado** (não só escondido).
-- Valor de cada atividade (para curva S financeira e medição): **digitado na atividade ou importado de planilha Excel**.
+- **Não MONTA orçamento: IMPORTA o orçamento pronto em Excel** (SEINFRA, SINAPI, próprio) e o destrincha: EAP (grupos = etapas, itens = serviços) → composições (do Excel ou da base SEINFRA/SINAPI) → insumos (qtd serviço × coeficiente) → lista consolidada para COTAR → cronograma. Montar orçamento é do **OrçaCore**.
+- Orçamento importado é só leitura; mudança = reimportar como revisão.
+- O módulo de MONTAR orçamento herdado do ObraControl foi retirado (etapa 0b); as tabelas do orçamento importado serão novas.
+- Fluxo completo: `docs/ESTUDO_CanteiroPulse_v1.md`, seção 4.1.
 - Linha de balanço: fica para depois do núcleo de planejamento.
 - **Nada publicado na web** até o usuário criar a conta e o e-mail novos do programa. Custo zero (sem API, IA ou hospedagem paga).
 - Estudo de referência (SeObra e concorrentes) e ordem das etapas: `docs/ESTUDO_CanteiroPulse_v1.md`.
@@ -76,13 +77,14 @@ Todas as skills citadas no prompt estão disponíveis (conferido em 09/12/2026).
 | --- | --- |
 | 0 — Cópia e nome novo | Concluída em 11/12/2026: pasta, nome, banco, Git novos; 227 testes verdes |
 | 0b — Retirar orçamento | Concluída em 11/12/2026: sem módulo de orçamento; aba da obra "Custos" (cotado × realizado + despesas); permissão `expenses.*`; relatório de despesas no lugar do de orçamentos; papel `estimator` exibido como "Comprador". 215 testes, 769 asserções; navegadores sem problemas |
-| 1 — EAP, cronograma, dependências, Gantt | Não iniciada |
-| 2 — Linha de base, físico-financeiro, curva S | Não iniciada |
-| 3 — Medições e boletim PDF | Não iniciada |
-| 4 — Diário de obra PWA offline | Não iniciada |
-| 5 — Cotação ligada ao cronograma + importação de valores | Não iniciada |
-| 6 — Site de marketing e cadastro (local) | Não iniciada |
-| 7 — Relatório do cliente e alertas | Não iniciada |
+| 1 — Importar orçamento do Excel + EAP | Não iniciada (esperando Excel de exemplo do usuário) |
+| 2 — Destrinchar composições + lista de insumos | Não iniciada |
+| 3 — Cotar por insumo (previsto × cotado × realizado) | Não iniciada |
+| 4 — Cronograma, dependências, Gantt (duração pelas horas de MO) | Não iniciada |
+| 5 — Linha de base, físico-financeiro, curva S | Não iniciada |
+| 6 — Medições e boletim PDF | Não iniciada |
+| 7 — Diário de obra PWA offline | Não iniciada |
+| 8 — Site, cadastro (local), relatório do cliente, alertas | Não iniciada |
 
 
 ## Decisões técnicas da Fase 2 (não óbvias)
