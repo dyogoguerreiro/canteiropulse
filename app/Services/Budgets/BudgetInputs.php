@@ -22,12 +22,24 @@ class BudgetInputs
 {
     public const TYPES = ['material', 'labor', 'equipment', 'service'];
 
+    /** Profundidade máxima ao abrir composições auxiliares da base de referência. */
+    private const MAX_DEPTH = 5;
+
+    /** @var list<string> serviços destrinchados pela base SEINFRA/SINAPI nesta chamada */
+    private array $viaReference = [];
+
+    private ?Budget $budget = null;
+
+    public function __construct(private readonly \App\Services\Reference\ReferenceBase $reference) {}
+
     /**
      * @return array{inputs: list<array>, totals: array<string, string>, direct_cost_inputs: string, direct_cost_budget: string, without_composition: list<BudgetItem>}
      */
     public function forBudget(Budget $budget): array
     {
         $budget->loadMissing('items.composition.inputs');
+        $this->budget = $budget;
+        $this->viaReference = [];
         $inputs = [];
         $withoutComposition = [];
         $directBudget = '0';
@@ -39,7 +51,14 @@ class BudgetInputs
             $directBudget = bcadd($directBudget, Decimal::mul($service->quantity, $service->unit_cost ?? '0'), 6);
             $composition = $service->composition;
             if ($composition === null || $composition->inputs->isEmpty()) {
-                $withoutComposition[] = $service;
+                // Etapa 2b: sem composição no arquivo, usa a da base SEINFRA/SINAPI
+                $reference = $this->reference->find($service->source, $service->code, $budget);
+                if ($reference === null || $reference->items->isEmpty()) {
+                    $withoutComposition[] = $service;
+                } else {
+                    $this->viaReference[] = $service->number;
+                    $this->expand($inputs, $reference, $service->quantity, $service, 1);
+                }
 
                 continue;
             }
@@ -50,9 +69,17 @@ class BudgetInputs
                 continue;
             }
             foreach ($composition->inputs as $input) {
-                if ($input->coefficient !== null) {
+                if ($input->coefficient === null) {
+                    continue;
+                }
+                $quantity = Decimal::mul($service->quantity, $input->coefficient);
+                // Etapa 2b: composição auxiliar ("Serviço") é aberta pela base, quando ela existe
+                $auxiliary = self::type($input->category) === 'service' ? $this->reference->find($input->source, $input->code, $budget) : null;
+                if ($auxiliary !== null && $auxiliary->items->isNotEmpty()) {
+                    $this->expand($inputs, $auxiliary, $quantity, $service, 1);
+                } else {
                     $this->add($inputs, self::type($input->category), $input->category, $input->source, $input->code,
-                        $input->description, $input->unit, $input->unit_price, Decimal::mul($service->quantity, $input->coefficient), $service);
+                        $input->description, $input->unit, $input->unit_price, $quantity, $service);
                 }
             }
         }
@@ -77,6 +104,7 @@ class BudgetInputs
             'direct_cost_inputs' => Decimal::money(Decimal::sum($totals)),
             'direct_cost_budget' => Decimal::money($directBudget),
             'without_composition' => $withoutComposition,
+            'via_reference' => array_values(array_unique($this->viaReference)),
         ];
     }
 
@@ -87,6 +115,23 @@ class BudgetInputs
 
         return $budget === null ? [] : collect(app(self::class)->forBudget($budget)['inputs'])
             ->mapWithKeys(fn ($r) => [$r['key'] => trim(($r['code'] ?? '').' – '.$r['description'].' ('.$r['unit'].')', ' –')])->all();
+    }
+
+    /** Abre a composição da base: insumo vira linha; composição auxiliar é aberta de novo (até MAX_DEPTH). */
+    private function expand(array &$inputs, \App\Models\ReferenceComposition $composition, string $multiplier, BudgetItem $service, int $depth): void
+    {
+        foreach ($composition->items as $item) {
+            $quantity = Decimal::mul($multiplier, $item->coefficient ?? '0');
+            if ($item->kind === 'COMPOSICAO' && $depth < self::MAX_DEPTH
+                && ($child = $this->reference->find($composition->source, $item->code, $this->budget)) !== null && $child->items->isNotEmpty()) {
+                $this->expand($inputs, $child, $quantity, $service, $depth + 1);
+
+                continue;
+            }
+            $type = $item->kind === 'COMPOSICAO' ? 'service' : self::type($item->category);
+            $this->add($inputs, $type, $item->category, $composition->source, $item->code, $item->description, $item->unit,
+                $item->unit_price, $quantity, $service, $item->kind === 'COMPOSICAO');
+        }
     }
 
     /** Soma a quantidade na linha do insumo (mesma fonte, código e unidade) e guarda de qual serviço veio. */
@@ -127,6 +172,7 @@ class BudgetInputs
             str_starts_with($c, 'MATERIA') => 'material',
             str_starts_with($c, 'MAO DE OBRA') || str_starts_with($c, 'MAO-DE-OBRA') => 'labor',
             str_starts_with($c, 'EQUIPAMENTO') => 'equipment',
+            str_starts_with($c, 'ENCARGOS') => 'labor',                // SINAPI: EPI, alimentação e transporte da mão de obra
             str_starts_with($c, 'NAO CADASTRADO') => 'material',   // insumo usado direto como serviço (emulsão, CAP)
             default => 'service',                                   // "Serviço" = composição auxiliar, cotada inteira
         };

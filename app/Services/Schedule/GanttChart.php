@@ -30,7 +30,7 @@ class GanttChart
         $start = $dates->min()->startOfMonth();
         $end = $dates->max()->endOfMonth()->startOfDay();
         $days = (int) $start->diffInDays($end) + 1;
-        $px = max(2.0, min(24.0, 840 / $days));     // largura de um dia
+        $px = max(2.0, min(20.0, 520 / $days));     // largura de um dia
         $width = (int) ceil($days * $px);
         $x = fn (CarbonImmutable $d) => round($start->diffInDays($d) * $px, 1);
 

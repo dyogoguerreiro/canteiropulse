@@ -50,7 +50,7 @@
             </div>
             <div class="col-xl-4">
                 <div class="card"><div class="card-body p-4">
-                    <h2 class="h6">{{ __('daily_logs.fields.workforce') }}</h2>
+                    <h2 class="h6">{{ Str::ucfirst(__('daily_logs.fields.workforce')) }}</h2>
                     @foreach ($rows as $i => $row)
                         <div class="row g-1 mb-1 align-items-center">
                             <div class="col-8">
@@ -63,7 +63,7 @@
                             </div>
                         </div>
                     @endforeach
-                    <h2 class="h6 mt-3">{{ __('daily_logs.fields.equipment') }}</h2>
+                    <h2 class="h6 mt-3">{{ Str::ucfirst(__('daily_logs.fields.equipment')) }}</h2>
                     @foreach ($equipment as $i => $row)
                         <div class="row g-1 mb-1">
                             <div class="col-8">

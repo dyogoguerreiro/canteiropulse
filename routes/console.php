@@ -23,3 +23,10 @@ Artisan::command('canteiropulse:site-alerts', function (Notifier $notifier) {
 })->purpose('Alertas diários das obras em andamento');
 
 Schedule::command('canteiropulse:site-alerts')->dailyAt('07:05');
+
+// Etapa 2b: importa a base SEINFRA/SINAPI gerada por scripts/exportar_base_referencia.py
+Artisan::command('canteiropulse:reference-import {dir=storage/app/reference}', function (App\Services\Reference\ReferenceImporter $importer) {
+    $dir = $this->argument('dir');
+    $result = $importer->import(is_dir($dir) ? $dir : base_path($dir));
+    $this->info("Base de referência: {$result['compositions']} composições e {$result['items']} itens.");
+})->purpose('Importa a base de referência SEINFRA/SINAPI (CSV)');

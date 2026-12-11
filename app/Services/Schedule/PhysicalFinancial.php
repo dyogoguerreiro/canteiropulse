@@ -135,7 +135,7 @@ class PhysicalFinancial
     public function curve(array $data, int $width = 720, int $height = 260): array
     {
         $n = count($data['rows']);
-        $pad = ['l' => 40, 'r' => 10, 't' => 10, 'b' => 28];
+        $pad = ['l' => 40, 'r' => 34, 't' => 10, 'b' => 28];
         $step = $n > 1 ? ($width - $pad['l'] - $pad['r']) / ($n - 1) : 0;
         $y = fn (float $pct) => round($pad['t'] + ($height - $pad['t'] - $pad['b']) * (1 - min(max($pct, 0), 110) / 110), 1);
         $series = [];

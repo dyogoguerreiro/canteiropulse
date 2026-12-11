@@ -74,14 +74,14 @@
                         @endif
                         <tr>
                             <td class="small text-nowrap">{{ $a->wbs }}</td>
-                            <td class="min-w-0">
+                            <td class="oc-gantt__name">
                                 <a href="{{ route('activities.show', $a) }}">{{ $a->name }}</a>
                                 @if ($a->predecessors->isNotEmpty())
                                     <div class="small text-body-secondary">{{ __('schedule.after') }}: {{ $a->predecessors->map(fn ($p) => $p->wbs ?: Str::limit($p->name, 30))->join(', ') }}</div>
                                 @endif
                                 @if ($a->planned_value !== null)<div class="small text-body-secondary">{{ Format::money($a->planned_value) }}@if ($a->labor_hours) · {{ __('schedule.labor_hours', ['hours' => Format::number($a->labor_hours, 0)]) }}@endif</div>@endif
                             </td>
-                            <td class="text-end text-nowrap">{{ $a->duration() ? __('schedule.days', ['count' => $a->duration()]) : '—' }}</td>
+                            <td class="text-end text-nowrap">{{ $a->duration() ? trans_choice('schedule.days', $a->duration(), ['count' => $a->duration()]) : '—' }}</td>
                             <td class="text-nowrap">{{ $a->start_date ? Format::date($a->start_date) : '—' }}</td>
                             <td class="text-nowrap @if ($row['late']) text-danger @endif">{{ $a->due_date ? Format::date($a->due_date) : '—' }}
                                 @if (($row['baseline']['slip'] ?? 0) > 0)<div class="small text-danger">{{ __('schedule.slip', ['count' => $row['baseline']['slip']]) }}</div>@endif

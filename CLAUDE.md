@@ -78,13 +78,13 @@ Todas as skills citadas no prompt estão disponíveis (conferido em 09/12/2026).
 | 0 — Cópia e nome novo | Concluída em 11/12/2026: pasta, nome, banco, Git novos; 227 testes verdes |
 | 0b — Retirar orçamento | Concluída em 11/12/2026: sem módulo de orçamento; aba da obra "Custos" (cotado × realizado + despesas); permissão `expenses.*`; relatório de despesas no lugar do de orçamentos; papel `estimator` exibido como "Comprador". 215 testes, 769 asserções; navegadores sem problemas |
 | 1 — Importar orçamento do Excel + EAP | Concluída em 11/12/2026: leitor `app/Services/Budgets/Import/` (porte do calccode), enviar → conferir → confirmar, revisões, aba "Orçamento" da obra com EAP e composições. Os 5 orçamentos-modelo reais conferem com o TOTAL GERAL (teste IMP-06, pula se a pasta de exemplos não existir). 226 testes, 829 asserções |
-| 2 — Destrinchar composições + lista de insumos | 2a concluída em 11/12/2026: `BudgetInputs` (qtd serviço × coeficiente, insumos iguais somados, composição que não fecha — ex.: transporte com DMT — entra inteira como serviço; % fora), visão "Insumos" na aba Orçamento. Asfalto real: insumos R$ 1.598.182,45 × orçamento R$ 1.598.133,36. 228 testes. Falta 2b: base SEINFRA/SINAPI para serviços sem composição no arquivo |
-| 3 — Cotar por insumo (previsto × cotado × realizado) | Não iniciada |
-| 4 — Cronograma, dependências, Gantt (duração pelas horas de MO) | Não iniciada |
-| 5 — Linha de base, físico-financeiro, curva S | Não iniciada |
-| 6 — Medições e boletim PDF | Não iniciada |
-| 7 — Diário de obra PWA offline | Não iniciada |
-| 8 — Site, cadastro (local), relatório do cliente, alertas | Não iniciada |
+| 2 — Destrinchar composições + lista de insumos | Concluída em 11/12/2026. 2a: `BudgetInputs` (qtd serviço × coeficiente, iguais somados, composição que não fecha entra inteira, % fora). 2b: base SEINFRA/SINAPI em `reference_compositions` (CSV de `scripts/exportar_base_referencia.py` → `php artisan canteiropulse:reference-import`; SINAPI só CE); destrincha serviço sem composição no arquivo e abre composições auxiliares (até 5 níveis), na versão/regime do orçamento ou a mais recente. Asfalto: R$ 1.598.183,00 × R$ 1.598.133,36; intertravado DES: 13 de 16 serviços pela base |
+| 3 — Cotar por insumo (previsto × cotado × realizado) | Concluída em 11/12/2026: marcar insumos → gerar cotação (itens criados no catálogo, `quotation_items.budget_input_key`); `InputTracking` mostra cotado aprovado e diferença sobre a referência; despesa pode apontar o insumo (`expenses.budget_input_key`) |
+| 4 — Cronograma, dependências, Gantt (duração pelas horas de MO) | Concluída em 11/12/2026: `ScheduleBuilder` (serviço → atividade com valor e duração = horas MO ÷ equipe × h/dia; sequência por etapa), `activity_dependencies` (término→início + folga, sem ciclo), recálculo de datas, aba "Cronograma" com Gantt em SVG |
+| 5 — Linha de base, físico-financeiro, curva S | Concluída em 11/12/2026: `schedule_baselines`, `PhysicalFinancial` (valor espalhado por dia, séries base/previsto/executado/medido), curva S em SVG e tabela mês a mês |
+| 6 — Medições e boletim PDF | Concluída em 11/12/2026: `measurements`/`measurement_items` (% acumulado, 1 rascunho por obra, período sem sobreposição), aprovar leva o avanço às atividades, boletim PDF. Permissão `measurements.*` |
+| 7 — Diário de obra PWA offline | Concluída em 11/12/2026: `daily_logs` (1 por obra/dia, `client_uuid`), fotos, PDF, `public/manifest.webmanifest` + `public/sw.js`; sem internet a fila fica no localStorage e é enviada ao voltar. Permissão `daily_logs.*` |
+| 8 — Site, cadastro (local), relatório do cliente, alertas | Concluída em 11/12/2026: página de apresentação em `/` (visitante), relatório ao cliente em PDF, `canteiropulse:site-alerts` (07:05). Nada publicado na web. 248 testes |
 
 
 ## Decisões técnicas da Fase 2 (não óbvias)
@@ -145,3 +145,4 @@ Todas as skills citadas no prompt estão disponíveis (conferido em 09/12/2026).
 - `budget_items` ganha `itemable_type`/`itemable_id` opcionais (vínculo com o catálogo).
 - `expenses` ganha `document_number` e `created_by`; o comprovante usa a tabela polimórfica `attachments` em vez de `attachment_id`.
 - Fase 5 — `notifications` (tabela padrão do Laravel) ganha `organization_id` (FK organizations, cascade) e o índice `(notifiable_type, notifiable_id, organization_id, read_at)`: o sino e a lista mostram só os avisos da empresa atual.
+- 11/12/2026 (etapas 2b a 8): `quotation_items.budget_input_key` e `expenses.budget_input_key`; em `activities`: `budget_item_id`, `wbs`, `position`, `duration_days`, `planned_value`, `labor_hours`, `crew_size`; tabelas novas `activity_dependencies`, `schedule_baselines`, `measurements`, `measurement_items`, `daily_logs`, `reference_compositions`, `reference_composition_items` (estas duas sem empresa: base pública).

@@ -56,7 +56,8 @@ return [
         'used_in' => 'Used in :count service(s)',
         'reference_price' => 'Ref. price',
         'reference_total' => 'Ref. total',
-        'without_composition' => 'Services without composition in the file (will be broken down with the SEINFRA/SINAPI base in the next stage):',
+        'without_composition' => 'Services with no composition in the file and not in the SEINFRA/SINAPI base (value only, no inputs):',
+        'via_reference' => 'Broken down by the SEINFRA/SINAPI base (no composition in the file): :items.',
         'no_inputs' => 'No inputs: the budget has no compositions.',
     ],
     'import' => [

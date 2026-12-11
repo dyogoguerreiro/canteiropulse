@@ -18,6 +18,9 @@
         <dt class="col-sm-5">{{ __('budgets.inputs_view.direct_cost_budget') }}</dt><dd class="col-sm-7">{{ Format::money($inputs['direct_cost_budget']) }}</dd>
     </dl>
     <p class="small text-body-secondary mb-0">{{ __('budgets.inputs_view.direct_cost_note') }}</p>
+    @if (($inputs['via_reference'] ?? []) !== [])
+        <div class="small text-body-secondary mt-2"><i class="bi bi-database me-1" aria-hidden="true"></i>{{ __('budgets.inputs_view.via_reference', ['items' => implode(', ', $inputs['via_reference'])]) }}</div>
+    @endif
     @if ($inputs['without_composition'] !== [])
         <div class="small text-warning mt-2">{{ __('budgets.inputs_view.without_composition') }}
             {{ collect($inputs['without_composition'])->map(fn ($s) => $s->number.' '.$s->description)->join('; ') }}</div>

@@ -56,7 +56,8 @@ return [
         'used_in' => 'Usado en :count servicio(s)',
         'reference_price' => 'Precio ref.',
         'reference_total' => 'Total ref.',
-        'without_composition' => 'Servicios sin composición en el archivo (se desglosarán con la base SEINFRA/SINAPI en la próxima etapa):',
+        'without_composition' => 'Servicios sin composición en el archivo y fuera de la base SEINFRA/SINAPI (solo valor, sin insumos):',
+        'via_reference' => 'Desglosados por la base SEINFRA/SINAPI (sin composición en el archivo): :items.',
         'no_inputs' => 'Ningún insumo: el presupuesto no trajo composiciones.',
     ],
     'import' => [
