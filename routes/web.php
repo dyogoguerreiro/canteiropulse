@@ -10,6 +10,8 @@ use App\Http\Controllers\Budgets\BudgetInputQuotationController;
 use App\Http\Controllers\Schedule\ScheduleController;
 use App\Http\Controllers\Schedule\BaselineController;
 use App\Http\Controllers\Measurements\MeasurementController;
+use App\Http\Controllers\DailyLogs\DailyLogController;
+use App\Http\Controllers\Reports\ClientReportController;
 use App\Http\Controllers\Costs\ExpenseController;
 use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Catalog\CatalogSetupController;
@@ -33,7 +35,8 @@ use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Users\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+// Etapa 8: página de apresentação para visitantes; quem já entrou vai direto ao painel
+Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('site.home'))->name('home');
 
 // {catalogItem} carrega Material ou Service conforme o {kind} da URL; o filtro global garante a empresa
 Route::bind('catalogItem', fn (string $value, $route) => CatalogItem::classFor($route->parameter('kind'))::findOrFail((int) $value));
@@ -181,6 +184,13 @@ Route::middleware(['auth', 'auth.session', 'verified'])->group(function () {
     Route::put('/measurements/{measurement}', [MeasurementController::class, 'update'])->name('measurements.update');
     Route::delete('/measurements/{measurement}', [MeasurementController::class, 'destroy'])->name('measurements.destroy');
     Route::get('/measurements/{measurement}/pdf', [MeasurementController::class, 'pdf'])->middleware('throttle:20,1')->name('measurements.pdf');
+    // Diário de obra (etapa 7)
+    Route::get('/projects/{project}/daily-logs/create', [DailyLogController::class, 'create'])->name('daily-logs.create');
+    Route::post('/projects/{project}/daily-logs', [DailyLogController::class, 'store'])->middleware('throttle:30,1')->name('daily-logs.store');
+    Route::get('/daily-logs/{dailyLog}', [DailyLogController::class, 'show'])->name('daily-logs.show');
+    Route::get('/daily-logs/{dailyLog}/pdf', [DailyLogController::class, 'pdf'])->middleware('throttle:20,1')->name('daily-logs.pdf');
+    // Relatório ao cliente (etapa 8)
+    Route::get('/projects/{project}/client-report', ClientReportController::class)->middleware('throttle:20,1')->name('projects.client-report');
     Route::post('/projects/{project}/expenses', [ExpenseController::class, 'store'])->middleware('throttle:30,1')->name('expenses.store');
     Route::delete('/projects/{project}/expenses/{expense}', [ExpenseController::class, 'destroy'])->scopeBindings()->name('expenses.destroy');
 

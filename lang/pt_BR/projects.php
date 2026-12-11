@@ -45,6 +45,7 @@ return [
     ],
     'tabs_label' => 'Seções da obra',
     'tabs' => [
+        'daily_logs' => 'Diário de obra',
         'measurements' => 'Medições',
         'schedule' => 'Cronograma',
         'overview' => 'Visão geral',

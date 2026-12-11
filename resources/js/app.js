@@ -5,6 +5,45 @@ import * as bootstrap from 'bootstrap';
 window.bootstrap = bootstrap;
 
 const SIDEBAR_KEY = 'oc.sidebarCollapsed';
+const QUEUE_KEY = 'oc.offlineQueue';
+
+// Etapa 7: instala o service worker (o diário de obra abre sem internet)
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+/** Fila de formulários guardados sem internet: [{key, action, fields: [[nome, valor]], savedAt}] */
+const readQueue = () => { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch { return []; } };
+const writeQueue = (queue) => localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+
+/** Envia os formulários guardados; o que der erro de rede fica para a próxima vez. */
+async function flushQueue(status) {
+    const queue = readQueue();
+    if (!queue.length || !navigator.onLine) return;
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+    const keep = [];
+    let sent = 0;
+    for (const item of queue) {
+        const body = new FormData();
+        item.fields.forEach(([name, value]) => body.append(name, value));
+        if (token) body.set('_token', token);
+        try {
+            const response = await fetch(item.action, { method: 'POST', body, headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            if (response.ok) { sent++; continue; }
+            keep.push(item);
+            showStatus(status, status?.dataset.msgFailed?.replace('{status}', response.status), 'danger');
+        } catch { keep.push(item); }
+    }
+    writeQueue(keep);
+    if (sent && status) showStatus(status, status.dataset.msgSent, 'success');
+}
+
+function showStatus(el, text, tone = 'warning') {
+    if (!el || !text) return;
+    el.textContent = text;
+    el.classList.remove('d-none', 'alert-warning', 'alert-success', 'alert-danger');
+    el.classList.add(`alert-${tone}`);
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     // Recolher o menu lateral no computador; a escolha fica salva no navegador
@@ -94,5 +133,31 @@ document.addEventListener('DOMContentLoaded', () => {
         button.addEventListener('click', (event) => {
             if (!window.confirm(button.dataset.ocConfirmButton)) event.preventDefault();
         });
+    });
+
+    // Etapa 7: formulário que funciona sem internet (diário de obra)
+    const offlineStatus = document.querySelector('[data-oc-offline-status]');
+    document.querySelectorAll('form[data-oc-offline]').forEach((form) => {
+        const uuid = form.querySelector('[data-oc-uuid]');
+        if (uuid && !uuid.value && window.crypto?.randomUUID) uuid.value = crypto.randomUUID();
+        form.addEventListener('submit', (event) => {
+            if (navigator.onLine) return;
+            event.preventDefault();
+            const fields = [...new FormData(form).entries()].filter(([n, v]) => typeof v === 'string' && v !== '' && n !== '_token');
+            const queue = readQueue().filter((item) => item.uuid !== uuid?.value);
+            queue.push({ key: form.dataset.ocOffline, uuid: uuid?.value, action: form.action, fields, savedAt: Date.now() });
+            writeQueue(queue);
+            showStatus(offlineStatus, offlineStatus?.dataset.msgSaved);
+            if (uuid && window.crypto?.randomUUID) uuid.value = crypto.randomUUID();
+        });
+    });
+    const pending = readQueue().length;
+    if (pending && offlineStatus) showStatus(offlineStatus, offlineStatus.dataset.msgPending?.replace('{count}', pending));
+    flushQueue(offlineStatus);
+    window.addEventListener('online', () => flushQueue(offlineStatus));
+
+    // Ao sair, apaga as páginas guardadas pelo service worker
+    document.querySelectorAll('form[data-oc-logout]').forEach((form) => {
+        form.addEventListener('submit', () => navigator.serviceWorker?.controller?.postMessage('logout'));
     });
 });

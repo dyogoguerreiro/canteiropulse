@@ -15,7 +15,7 @@ function* files(dir) {
     }
 }
 const used = new Set();
-for (const dir of ['resources/views', 'resources/js', 'app']) {
+for (const dir of ['resources/views', 'resources/js', 'app', 'lang']) {
     for (const file of files(dir)) {
         for (const m of readFileSync(file, 'utf8').matchAll(/\bbi-[a-z0-9]+(?:-[a-z0-9]+)*/g)) used.add(m[0]);
     }

@@ -68,6 +68,51 @@ class Notifier
         return $sent;
     }
 
+    /**
+     * Etapa 8: alertas diários das obras em andamento (todas as empresas).
+     * - atividade que devia ter começado ontem e está em 0% → responsável (ou responsável técnico da obra);
+     * - obra que usa o diário e ficou sem RDO ontem (exceto domingo) → responsável técnico;
+     * - segunda-feira: atividades com término depois da linha de base → responsável técnico.
+     */
+    public function siteAlerts(?CarbonImmutable $today = null): int
+    {
+        $today ??= CarbonImmutable::today();
+        $yesterday = $today->subDay();
+        $sent = 0;
+        \App\Models\Project::withoutGlobalScope('organization')->whereNull('archived_at')
+            ->where('status', \App\Enums\ProjectStatus::InProgress->value)->whereNotNull('technical_manager_id')
+            ->each(function (\App\Models\Project $project) use ($today, $yesterday, &$sent) {
+                $url = fn (string $tab) => route('projects.show', [$project, 'tab' => $tab], false);
+                Activity::withoutGlobalScope('organization')->where('project_id', $project->id)
+                    ->whereDate('start_date', $yesterday->toDateString())->where('status', 'not_started')->where('progress', 0)
+                    ->each(function (Activity $a) use ($project, &$sent) {
+                        $sent += (int) $this->send($project->organization_id, $a->responsible_id ?? $project->technical_manager_id, null,
+                            'activity_not_started', ['name' => $a->name, 'project' => $project->code], route('activities.show', $a, false));
+                    });
+
+                $usesDiary = \App\Models\DailyLog::withoutGlobalScope('organization')->where('project_id', $project->id)->exists();
+                $hasYesterday = \App\Models\DailyLog::withoutGlobalScope('organization')->where('project_id', $project->id)
+                    ->whereDate('log_date', $yesterday->toDateString())->exists();
+                if ($usesDiary && ! $hasYesterday && ! $yesterday->isSunday()) {
+                    $sent += (int) $this->send($project->organization_id, $project->technical_manager_id, null, 'daily_log_missing',
+                        ['date' => $yesterday->format('d/m/Y'), 'project' => $project->code], $url('daily_logs'));
+                }
+
+                if ($today->isMonday() && ($baseline = \App\Models\ScheduleBaseline::withoutGlobalScope('organization')
+                    ->where('project_id', $project->id)->orderByDesc('number')->first())) {
+                    $dues = collect($baseline->activities)->pluck('due', 'id');
+                    $late = Activity::withoutGlobalScope('organization')->whereIn('id', $dues->keys())->whereNotIn('status', ['completed', 'cancelled'])
+                        ->get(['id', 'due_date'])->filter(fn ($a) => $a->due_date && $a->due_date->toDateString() > $dues[$a->id])->count();
+                    if ($late > 0) {
+                        $sent += (int) $this->send($project->organization_id, $project->technical_manager_id, null, 'baseline_slip',
+                            ['count' => $late, 'project' => $project->code], $url('schedule'));
+                    }
+                }
+            });
+
+        return $sent;
+    }
+
     private function send(int $organizationId, ?int $recipientId, ?User $actor, string $key, array $params, string $url): bool
     {
         if ($recipientId === null || $recipientId === $actor?->id) {

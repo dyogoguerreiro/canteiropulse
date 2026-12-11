@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Activity;
 use App\Models\ActivityUpdate;
 use App\Models\Attachment;
+use App\Models\DailyLog;
 use App\Models\Expense;
 use App\Models\Issue;
 use App\Models\Project;
@@ -31,13 +32,13 @@ class AttachmentPolicy
             $owner instanceof Project => $user->can('update', $owner),
             // Quem enviou a foto também pode excluí-la, mas só enquanto ainda puder anexar na pendência
             $owner instanceof Issue => $user->can('update', $owner) || ($attachment->uploaded_by === $user->id && $user->can('attach', $owner)),
-            $owner instanceof Activity, $owner instanceof Expense => $user->can('update', $owner),
+            $owner instanceof Activity, $owner instanceof Expense, $owner instanceof DailyLog => $user->can('update', $owner),
             default => false,
         };
     }
 
     /** Para atualizações de atividade, a permissão é a da própria atividade. */
-    private function owner(Attachment $attachment): Project|Issue|Activity|Expense|null
+    private function owner(Attachment $attachment): Project|Issue|Activity|Expense|DailyLog|null
     {
         $owner = $attachment->attachable;
 

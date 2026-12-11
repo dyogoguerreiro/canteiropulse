@@ -506,3 +506,9 @@ $oc-sidebar-collapsed: 5rem;
 .oc-curve__dot--measured { fill: #f59e0b; }
 // Medição (etapa 6): campo de % estreito
 .oc-input-pct { width: 6.5rem; margin-left: auto; }
+.oc-prewrap { white-space: pre-wrap; }
+// Página de apresentação (etapa 8)
+.oc-site { background: radial-gradient(1200px 500px at 80% -10%, rgba(79, 124, 255, .18), transparent), var(--oc-bg); }
+.oc-site__nav { border-bottom: 1px solid var(--oc-border); }
+.oc-site__step { display: inline-flex; width: 1.75rem; height: 1.75rem; align-items: center; justify-content: center; border-radius: 50%; background: var(--oc-accent); color: #fff; font-weight: 700; font-size: .85rem; }
+.oc-site__feature { background: var(--oc-surface); border: 1px solid var(--oc-border); }

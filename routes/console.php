@@ -16,3 +16,10 @@ Artisan::command('canteiropulse:notify-overdue', function (Notifier $notifier) {
 })->purpose('Notifica atividades que entraram em atraso');
 
 Schedule::command('canteiropulse:notify-overdue')->dailyAt('07:00');
+
+// Etapa 8: alertas das obras (atividade que não começou, dia sem diário de obra, atraso sobre a linha de base)
+Artisan::command('canteiropulse:site-alerts', function (Notifier $notifier) {
+    $this->info(__('notifications.site_alerts_sent', ['count' => $notifier->siteAlerts()]));
+})->purpose('Alertas diários das obras em andamento');
+
+Schedule::command('canteiropulse:site-alerts')->dailyAt('07:05');

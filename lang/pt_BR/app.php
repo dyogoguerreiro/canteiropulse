@@ -60,4 +60,6 @@ return [
     'inactive_plural' => 'Inativos',
     'activate' => 'Reativar',
     'deactivate' => 'Desativar',
+    'yes' => 'Sim',
+    'no' => 'Não',
 ];

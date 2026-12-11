@@ -36,7 +36,7 @@
 
     {{-- Abas em pílula (TCC 4.4). Cada aba só aparece para quem tem a permissão --}}
     @php
-        $tabs = ['overview' => ['bi-grid', null], 'activities' => ['bi-list-check', null], 'schedule' => ['bi-bar-chart-steps', null], 'measurements' => ['bi-rulers', 'measurements.view'], 'issues' => ['bi-exclamation-triangle', null],
+        $tabs = ['overview' => ['bi-grid', null], 'activities' => ['bi-list-check', null], 'schedule' => ['bi-bar-chart-steps', null], 'measurements' => ['bi-rulers', 'measurements.view'], 'daily_logs' => ['bi-journal-text', 'daily_logs.view'], 'issues' => ['bi-exclamation-triangle', null],
             'materials' => ['bi-box-seam', 'quotations.view'], 'quotations' => ['bi-cart3', 'quotations.view'], 'budget' => ['bi-file-earmark-spreadsheet', 'budgets.view'], 'costs' => ['bi-cash-coin', 'expenses.view'],
             'team' => ['bi-people', null], 'files' => ['bi-paperclip', null]];
     @endphp
@@ -55,6 +55,12 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('reports.index', ['type' => 'activities', 'project_id' => $project->id]) }}">
                         <i class="bi bi-file-earmark-bar-graph me-1" aria-hidden="true"></i>{{ __('projects.tabs.reports') }}
+                    </a>
+                </li>
+                {{-- Etapa 8: relatório para o cliente em PDF --}}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('projects.client-report', $project) }}">
+                        <i class="bi bi-file-earmark-person me-1" aria-hidden="true"></i>{{ __('client_report.link') }}
                     </a>
                 </li>
             @endcan

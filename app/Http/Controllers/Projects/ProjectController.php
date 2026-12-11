@@ -19,10 +19,10 @@ use Illuminate\View\View;
 /** Obras: listagem, cadastro, edição, página com abas e arquivamento (RF-019 a RF-032, UC-005 a UC-008). */
 class ProjectController extends Controller
 {
-    public const TABS = ['overview', 'activities', 'issues', 'team', 'files', 'materials', 'quotations', 'schedule', 'measurements', 'budget', 'costs'];
+    public const TABS = ['overview', 'activities', 'issues', 'team', 'files', 'materials', 'quotations', 'schedule', 'measurements', 'daily_logs', 'budget', 'costs'];
 
     /** Abas da Fase 4 e a permissão que cada uma exige. */
-    private const TAB_PERMISSIONS = ['materials' => 'quotations.view', 'quotations' => 'quotations.view', 'budget' => 'budgets.view', 'costs' => 'expenses.view', 'measurements' => 'measurements.view'];
+    private const TAB_PERMISSIONS = ['materials' => 'quotations.view', 'quotations' => 'quotations.view', 'budget' => 'budgets.view', 'costs' => 'expenses.view', 'measurements' => 'measurements.view', 'daily_logs' => 'daily_logs.view'];
 
     private const SORTS = ['name', 'code', 'start_date', 'expected_end_date', 'created_at'];
 
@@ -128,6 +128,7 @@ class ProjectController extends Controller
                     ? ['start' => $last->period_end->addDay()->toDateString(), 'end' => $last->period_end->addDay()->endOfMonth()->toDateString()]
                     : ['start' => ($project->start_date ?? today())->toDateString(), 'end' => ($project->start_date ?? today())->endOfMonth()->toDateString()],
             ],
+            'daily_logs' => $data['dailyLogs'] = $project->dailyLogs()->with('creator:id,name')->withCount('attachments')->paginate(31)->withQueryString(),
             'costs' => $data += [
                 'costs' => $comparison->forProject($project),
                 'expenses' => $project->expenses()->with(['supplier:id,name,trade_name', 'attachments'])->latest('expense_date')->latest('id')->get(),

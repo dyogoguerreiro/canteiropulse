@@ -45,6 +45,7 @@ return [
     ],
     'tabs_label' => 'Project sections',
     'tabs' => [
+        'daily_logs' => 'Daily log',
         'measurements' => 'Measurements',
         'schedule' => 'Schedule',
         'overview' => 'Overview',

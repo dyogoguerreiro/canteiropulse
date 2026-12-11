@@ -66,7 +66,7 @@
                 </select>
             </form>
             <div class="dropdown-divider"></div>
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" data-oc-logout>
                 @csrf
                 <button type="submit" class="dropdown-item rounded text-danger-emphasis-oc"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>{{ __('app.logout') }}</button>
             </form>
