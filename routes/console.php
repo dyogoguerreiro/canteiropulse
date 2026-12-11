@@ -1,0 +1,18 @@
+<?php
+
+use Illuminate\Foundation\Inspiring;
+use App\Services\Notifications\Notifier;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+
+Artisan::command('inspire', function () {
+    $this->comment(Inspiring::quote());
+})->purpose('Display an inspiring quote');
+
+// RF-144: avisa os responsáveis pelas atividades que entraram em atraso (agendado todo dia às 7h).
+// Em produção, o cron do servidor chama "php artisan schedule:run" a cada minuto.
+Artisan::command('canteiropulse:notify-overdue', function (Notifier $notifier) {
+    $this->info(__('notifications.overdue_sent', ['count' => $notifier->overdueActivities()]));
+})->purpose('Notifica atividades que entraram em atraso');
+
+Schedule::command('canteiropulse:notify-overdue')->dailyAt('07:00');

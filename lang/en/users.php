@@ -1,0 +1,35 @@
+<?php
+
+// Users and team (RF-011 to RF-018)
+return [
+    'eyebrow' => 'Company people',
+    'count' => '{0} No users|{1} 1 user|[2,*] :count users',
+    'new' => 'Invite user',
+    'search_placeholder' => 'Name or email',
+    'invite_text' => 'The person receives an email to create their own password.',
+    'email_help' => 'If the person already uses CanteiroPulse in another company, the same account is linked.',
+    'send_invite' => 'Send invitation',
+    'change_role' => 'Change role',
+    'roles_link' => 'See what each role can do',
+    'fields' => [
+        'name' => 'name',
+        'email' => 'email',
+        'phone' => 'phone',
+        'role' => 'role',
+    ],
+    'last_login' => 'Last access',
+    'status' => 'Status',
+    'active' => 'Active',
+    'inactive' => 'Inactive',
+    'you' => 'you',
+    'activate' => 'Activate',
+    'deactivate' => 'Deactivate',
+    'confirm_activate' => 'Restore :name\'s access to this company?',
+    'confirm_deactivate' => 'Deactivate :name? Access to this company is blocked immediately, but the history is kept.',
+    'invited' => 'Invitation sent.',
+    'updated' => 'Role updated.',
+    'activated' => 'User reactivated.',
+    'deactivated' => 'User deactivated.',
+    'already_member' => 'This person is already part of the company.',
+    'last_admin' => 'The company needs at least one active administrator.',
+];

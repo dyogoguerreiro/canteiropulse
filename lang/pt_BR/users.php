@@ -1,0 +1,35 @@
+<?php
+
+// Usuários e equipe (RF-011 a RF-018)
+return [
+    'eyebrow' => 'Pessoas da empresa',
+    'count' => '{0} Nenhum usuário|{1} 1 usuário|[2,*] :count usuários',
+    'new' => 'Convidar usuário',
+    'search_placeholder' => 'Nome ou e-mail',
+    'invite_text' => 'A pessoa recebe um e-mail para criar a própria senha.',
+    'email_help' => 'Se a pessoa já usa o CanteiroPulse em outra empresa, a mesma conta é vinculada.',
+    'send_invite' => 'Enviar convite',
+    'change_role' => 'Alterar papel',
+    'roles_link' => 'Ver o que cada papel pode fazer',
+    'fields' => [
+        'name' => 'nome',
+        'email' => 'e-mail',
+        'phone' => 'telefone',
+        'role' => 'papel',
+    ],
+    'last_login' => 'Último acesso',
+    'status' => 'Situação',
+    'active' => 'Ativo',
+    'inactive' => 'Inativo',
+    'you' => 'você',
+    'activate' => 'Ativar',
+    'deactivate' => 'Desativar',
+    'confirm_activate' => 'Reativar o acesso de :name a esta empresa?',
+    'confirm_deactivate' => 'Desativar :name? O acesso a esta empresa é bloqueado na hora, mas o histórico é mantido.',
+    'invited' => 'Convite enviado.',
+    'updated' => 'Papel atualizado.',
+    'activated' => 'Usuário reativado.',
+    'deactivated' => 'Usuário desativado.',
+    'already_member' => 'Esta pessoa já faz parte da empresa.',
+    'last_admin' => 'A empresa precisa de pelo menos um administrador ativo.',
+];

@@ -1,0 +1,480 @@
+// =============================================================================
+// CanteiroPulse: tema "Canteiro Noturno" (escuro, padrão) + tema claro opcional.
+// Bootstrap 5.3 personalizado via Sass; fonte e ícones servidos localmente (sem CDN, por causa do CSP).
+// Contraste conferido no WCAG AA: texto normal >= 4,5:1 (ver CLAUDE.md).
+// =============================================================================
+@import '@fontsource-variable/inter';
+@import 'icons'; // só os ícones usados (scripts/icones.mjs)
+
+// ---- Variáveis do Bootstrap (valem para os dois temas) ----
+$font-family-sans-serif: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$primary: #3b6bf6;   // botões: branco sobre esta cor = 4,55:1 (o #4F7CFF fica para realces)
+$warning: #f59e0b;   // laranja da construção civil, usado com moderação (TCC 4.4)
+$success: #16a34a;
+$danger: #dc2626;
+$info: #0ea5e9;
+$border-radius: 0.75rem;
+$border-radius-sm: 0.5rem;
+$border-radius-lg: 1rem;
+$border-radius-pill: 50rem;
+$box-shadow: none;
+$box-shadow-sm: none;
+$enable-shadows: false;
+$enable-gradients: false;
+$btn-font-weight: 600;
+$headings-font-weight: 700;
+$card-border-radius: 1rem;
+$nav-pills-border-radius: 50rem;
+$input-btn-focus-width: 0.2rem;
+
+@import 'bootstrap/scss/bootstrap';
+
+// ---- Tokens do tema escuro (padrão) ----
+[data-bs-theme='dark'] {
+    color-scheme: dark;
+    --oc-bg: #0b1220;
+    --oc-surface: #111a2e;
+    --oc-surface-2: #16213a;
+    --oc-border: #1e2a44;
+    --oc-accent: #4f7cff;
+    --oc-accent-soft: rgba(79, 124, 255, 0.16);
+    --oc-orange: #f59e0b;
+    --oc-success-text: #4ade80;
+    --oc-danger-text: #f87171;
+    --oc-warning-text: #fbbf24;
+
+    --bs-body-bg: var(--oc-bg);
+    --bs-body-color: #e6eaf2;
+    --bs-secondary-color: #9aa8bf;        // 7,2:1 sobre os cartões
+    --bs-tertiary-bg: var(--oc-surface-2);
+    --bs-secondary-bg: var(--oc-surface-2);
+    --bs-border-color: var(--oc-border);
+    --bs-emphasis-color: #ffffff;
+    --bs-link-color: #7c9cff;
+    --bs-link-color-rgb: 124, 156, 255;
+    --bs-link-hover-color: #a5bbff;
+    --bs-link-hover-color-rgb: 165, 187, 255;
+    --bs-primary-text-emphasis: #a5bbff;
+    --bs-success-text-emphasis: var(--oc-success-text);
+    --bs-danger-text-emphasis: var(--oc-danger-text);
+    --bs-warning-text-emphasis: var(--oc-warning-text);
+    --bs-primary-bg-subtle: rgba(79, 124, 255, 0.14);
+    --bs-success-bg-subtle: rgba(34, 197, 94, 0.14);
+    --bs-danger-bg-subtle: rgba(239, 68, 68, 0.14);
+    --bs-warning-bg-subtle: rgba(245, 158, 11, 0.14);
+    --bs-primary-border-subtle: rgba(79, 124, 255, 0.35);
+    --bs-success-border-subtle: rgba(34, 197, 94, 0.35);
+    --bs-danger-border-subtle: rgba(239, 68, 68, 0.35);
+    --bs-warning-border-subtle: rgba(245, 158, 11, 0.35);
+}
+
+// ---- Tokens do tema claro (opcional, nas Configurações) ----
+[data-bs-theme='light'] {
+    --oc-bg: #f4f6fb;
+    --oc-surface: #ffffff;
+    --oc-surface-2: #eef1f7;
+    --oc-border: #dde3ee;
+    --oc-accent: #2f5fea;
+    --oc-accent-soft: rgba(47, 95, 234, 0.1);
+    --oc-orange: #b45309;
+    --oc-success-text: #15803d;
+    --oc-danger-text: #dc2626;
+    --oc-warning-text: #b45309;
+
+    --bs-body-bg: var(--oc-bg);
+    --bs-body-color: #0f172a;
+    --bs-secondary-color: #5b6478;
+    --bs-border-color: var(--oc-border);
+    --bs-link-color: #2f5fea;
+    --bs-link-color-rgb: 47, 95, 234;
+}
+
+// ---- Superfícies ----
+.card,
+.dropdown-menu,
+.modal-content,
+.offcanvas,
+.list-group-item {
+    --bs-card-bg: var(--oc-surface);
+    --bs-card-border-color: var(--oc-border);
+    --bs-dropdown-bg: var(--oc-surface);
+    --bs-dropdown-border-color: var(--oc-border);
+    --bs-modal-bg: var(--oc-surface);
+    --bs-offcanvas-bg: var(--oc-surface);
+    --bs-list-group-bg: var(--oc-surface);
+    --bs-list-group-border-color: var(--oc-border);
+}
+
+.form-control,
+.form-select {
+    background-color: var(--oc-surface-2);
+    border-color: var(--oc-border);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--oc-border);
+    --bs-table-hover-bg: var(--oc-accent-soft);
+}
+
+.text-success-emphasis-oc { color: var(--oc-success-text) !important; }
+.text-danger-emphasis-oc { color: var(--oc-danger-text) !important; }
+.text-warning-emphasis-oc { color: var(--oc-warning-text) !important; }
+
+// Rótulo pequeno em maiúsculas (cartões e cabeçalhos de página)
+.oc-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+}
+
+// =============================================================================
+// Estrutura: menu lateral + cabeçalho + conteúdo
+// =============================================================================
+$oc-sidebar-width: 17rem;
+$oc-sidebar-collapsed: 5rem;
+
+.oc-shell { min-height: 100vh; }
+
+.oc-sidebar {
+    width: $oc-sidebar-width;
+    background: var(--oc-bg);
+    border-right: 1px solid var(--oc-border);
+
+    @include media-breakpoint-up(lg) {
+        position: fixed;
+        inset: 0 auto 0 0;
+        overflow-y: auto;
+        z-index: 1030;
+        // O .offcanvas-lg do Bootstrap deixa o fundo transparente no computador
+        background-color: var(--oc-bg) !important;
+        // No computador o offcanvas fica sempre visível
+        visibility: visible !important;
+        transform: none !important;
+    }
+}
+
+.oc-brand {
+    padding: 1.5rem 1.5rem 1rem;
+
+    &__name { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.02em; color: var(--bs-emphasis-color); }
+    &__tagline { font-size: 0.8rem; color: var(--bs-secondary-color); }
+    &__mark { color: var(--oc-orange); }
+}
+
+.oc-nav {
+    padding: 0.5rem 1rem 1.5rem;
+    gap: 0.25rem;
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.7rem 1rem;
+        border-radius: $border-radius;
+        color: var(--bs-secondary-color);
+        font-weight: 500;
+        white-space: nowrap;
+
+        .bi { font-size: 1.15rem; flex-shrink: 0; }
+
+        &:hover { color: var(--bs-body-color); background: var(--oc-surface); }
+
+        &.active {
+            color: #fff;
+            background: $primary;
+        }
+
+        &.disabled { opacity: 0.55; }
+    }
+}
+
+.oc-main {
+    @include media-breakpoint-up(lg) { margin-left: $oc-sidebar-width; }
+}
+
+// A animação de recolher o menu só é ligada depois do carregamento (classe .oc-ready, via JS),
+// para a página não "deslizar" toda vez que abre
+.oc-ready {
+    .oc-sidebar { transition: width 0.2s ease; }
+    .oc-main { transition: margin-left 0.2s ease; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .oc-ready .oc-sidebar,
+    .oc-ready .oc-main { transition: none; }
+}
+
+// Menu recolhido (só no computador): mostra apenas os ícones
+.oc-sidebar-collapsed {
+    @include media-breakpoint-up(lg) {
+        .oc-sidebar { width: $oc-sidebar-collapsed; }
+        .oc-main { margin-left: $oc-sidebar-collapsed; }
+        .oc-brand__text, .oc-nav .oc-nav__label, .oc-nav .badge { display: none; }
+        .oc-brand { padding-inline: 1rem; text-align: center; }
+        .oc-nav .nav-link { justify-content: center; padding-inline: 0; }
+    }
+}
+
+.oc-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background: color-mix(in srgb, var(--oc-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--oc-border);
+    min-height: 4.5rem;
+}
+
+.oc-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: $border-radius;
+    background: var(--oc-surface);
+    border: 1px solid var(--oc-border);
+    color: var(--bs-body-color);
+    position: relative;
+
+    &:hover { border-color: var(--oc-accent); color: var(--bs-emphasis-color); }
+}
+
+.oc-badge-dot {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.35rem;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: 50rem;
+    background: var(--oc-orange);
+    color: #0b1220;
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.oc-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--oc-surface-2);
+    border: 1px solid var(--oc-border);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--bs-emphasis-color);
+}
+
+.oc-user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.25rem 0.9rem 0.25rem 0.3rem;
+    border-radius: 50rem;
+    background: var(--oc-surface);
+    border: 1px solid var(--oc-border);
+    color: var(--bs-body-color);
+    text-decoration: none;
+
+    &:hover { border-color: var(--oc-accent); color: var(--bs-emphasis-color); }
+}
+
+.oc-project-select { min-width: 14rem; }
+
+.oc-content { padding: 1.5rem; @include media-breakpoint-up(lg) { padding: 2rem 2.25rem; } }
+
+// ---- Cabeçalho de página (estilo da página da obra) ----
+.oc-page-header {
+    &__title { font-size: clamp(1.75rem, 3vw, 2.6rem); font-weight: 800; color: var(--bs-emphasis-color); margin: 0.25rem 0; }
+    &__meta { color: var(--bs-secondary-color); }
+}
+
+.oc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 50rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid;
+
+    &--success { color: var(--oc-success-text); background: var(--bs-success-bg-subtle); border-color: var(--bs-success-border-subtle); }
+    &--danger { color: var(--oc-danger-text); background: var(--bs-danger-bg-subtle); border-color: var(--bs-danger-border-subtle); }
+    &--warning { color: var(--oc-warning-text); background: var(--bs-warning-bg-subtle); border-color: var(--bs-warning-border-subtle); }
+    &--primary { color: var(--bs-link-color); background: var(--bs-primary-bg-subtle); border-color: var(--bs-primary-border-subtle); }
+    &--secondary { color: var(--bs-secondary-color); background: var(--bs-tertiary-bg); border-color: var(--oc-border); }
+
+    &--sm { padding: 0.15rem 0.6rem; font-size: 0.78rem; }
+}
+
+// ---- Tabelas e listas da Fase 3 ----
+.oc-table {
+    --bs-table-bg: transparent;
+    margin-bottom: 0;
+
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bs-secondary-color); font-weight: 600; white-space: nowrap; }
+    td { vertical-align: middle; }
+    a { text-decoration: none; }
+    a:hover { text-decoration: underline; }
+}
+
+.oc-progress { height: 0.5rem; min-width: 5rem; background: var(--oc-surface-2); }
+
+.oc-late { color: var(--oc-danger-text); font-weight: 600; }
+
+// Quebras de linha do texto digitado, sem precisar de HTML ({!! !!} é proibido)
+.oc-pre { white-space: pre-line; }
+
+.min-w-0 { min-width: 0; }
+
+.oc-search { max-width: 28rem; }
+
+.oc-logo-preview { width: 4rem; height: 4rem; object-fit: contain; border-radius: $border-radius-sm; border: 1px solid var(--oc-border); background: var(--oc-surface-2); }
+
+.oc-project-card {
+    transition: border-color 0.15s ease;
+    &:hover, &:focus-within { border-color: var(--oc-accent); }
+    .stretched-link { color: var(--bs-emphasis-color); text-decoration: none; }
+}
+
+.oc-dl {
+    dt { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bs-secondary-color); font-weight: 600; }
+    dd { margin-bottom: 0.9rem; color: var(--bs-emphasis-color); }
+}
+
+// Linha do tempo do histórico (RN-017, RN-022)
+.oc-timeline {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+
+    > li { position: relative; padding: 0 0 1.25rem 1.5rem; border-left: 2px solid var(--oc-border); margin-left: 0.4rem; }
+    > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+    > li::before {
+        content: "";
+        position: absolute;
+        left: -0.45rem;
+        top: 0.2rem;
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+        background: var(--oc-accent);
+        box-shadow: 0 0 0 3px var(--oc-surface);
+    }
+}
+
+// Galeria de anexos
+.oc-attachments { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.75rem; }
+.oc-attachment {
+    &__link { display: flex; flex-direction: column; gap: 0.35rem; text-decoration: none; color: var(--bs-body-color); }
+    &__thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: $border-radius-sm; border: 1px solid var(--oc-border); background: var(--oc-surface-2); }
+    &__thumb--doc { display: flex; align-items: center; justify-content: center; color: var(--oc-danger-text); }
+    &__name { font-size: 0.8rem; }
+}
+
+// Matriz de permissões
+.oc-matrix td, .oc-matrix th { text-align: center; }
+.oc-matrix th:first-child, .oc-matrix td:first-child { text-align: left; }
+
+// Abas em formato de pílula
+.oc-tabs {
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+
+    // No notebook/desktop as abas quebram a linha, para nenhuma ficar escondida
+    @media (min-width: 992px) { flex-wrap: wrap; }
+
+    .nav-link {
+        background: var(--oc-surface);
+        border: 1px solid var(--oc-border);
+        color: var(--bs-secondary-color);
+        white-space: nowrap;
+        padding: 0.55rem 1.1rem;
+
+        &.active { background: var(--oc-surface-2); border-color: var(--oc-accent); color: var(--bs-emphasis-color); }
+    }
+}
+
+// RNF-018 / WCAG AA: o cinza padrão do botão secundário (#6c757d) dá só 3,99:1 sobre o fundo escuro
+[data-bs-theme='dark'] .btn-outline-secondary {
+    --bs-btn-color: var(--bs-secondary-color);
+    --bs-btn-border-color: #3a4a6b;
+}
+
+// RNF-021: o texto oculto (.visually-hidden, posição absoluta) dentro das tabelas
+// precisa ficar preso à área com rolagem; sem isso, a página inteira rola para o lado no celular.
+.table-responsive { position: relative; }
+
+// ---- Cartões de indicador (KPI) ----
+.oc-kpi {
+    height: 100%;
+    padding: 1.35rem 1.5rem;
+
+    &__value { overflow-wrap: anywhere; font-size: 2.1rem; font-weight: 800; line-height: 1.1; color: var(--bs-emphasis-color); }
+    &__hint { font-size: 0.9rem; }
+    &__icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: $border-radius;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--oc-accent-soft);
+        color: var(--oc-accent);
+        font-size: 1.15rem;
+    }
+    &__icon--warning { background: var(--bs-warning-bg-subtle); color: var(--oc-warning-text); }
+    &__icon--success { background: var(--bs-success-bg-subtle); color: var(--oc-success-text); }
+    &__icon--danger { background: var(--bs-danger-bg-subtle); color: var(--oc-danger-text); }
+    &__spark { height: 3rem; }
+}
+
+// ---- Telas de visitante (login, cadastro) ----
+.oc-auth {
+    min-height: 100vh;
+    background:
+        radial-gradient(60rem 30rem at 0% 0%, var(--oc-accent-soft), transparent 60%),
+        var(--oc-bg);
+
+    &__card { width: 100%; max-width: 30rem; }
+}
+
+// Lista de primeiros passos
+.oc-steps .oc-step-done { color: var(--oc-success-text); }
+
+// Toasts no canto
+.oc-toasts { z-index: 1090; }
+
+// ---- Comparação de propostas (RF-094, CA-030) ----
+// O destaque usa cor + selo com texto, nunca só a cor (WCAG 1.4.1)
+.oc-compare {
+    th, td { vertical-align: middle; }
+    &__item-best { background: rgba(34, 197, 94, 0.12); }
+    &__col-best { box-shadow: inset 0 3px 0 var(--oc-success-text); }
+    &__col-selected { box-shadow: inset 0 3px 0 var(--oc-accent); }
+    &__total { font-size: 1.05rem; font-weight: 700; }
+    tfoot th, tfoot td { border-top: 1px solid var(--oc-border); }
+}
+
+// Linha de etapa no orçamento
+.oc-stage-row th { background: var(--oc-surface-2); }
+
+// Diferenças: acima do previsto em vermelho, abaixo em verde (sempre com o sinal)
+.oc-diff-up { color: var(--oc-danger-text); }
+.oc-diff-down { color: var(--oc-success-text); }
+
+.oc-w-price { width: 10rem; }
+
+// Notificação não lida: fundo levemente destacado
+.oc-notification--unread { background-color: rgba(79, 124, 255, 0.08); }

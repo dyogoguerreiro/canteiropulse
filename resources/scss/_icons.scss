@@ -1,0 +1,88 @@
+// Arquivo gerado por scripts/icones.mjs: não editar à mão.
+@font-face {
+  font-display: block;
+  font-family: "bootstrap-icons";
+  src: url("../../node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2") format("woff2"), url("../../node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff") format("woff");
+}
+
+.bi::before,
+[class^="bi-"]::before,
+[class*=" bi-"]::before {
+  display: inline-block;
+  font-family: bootstrap-icons !important;
+  font-style: normal;
+  font-weight: normal !important;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  vertical-align: -.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.bi-activity::before { content: "\f66b"; }
+.bi-alarm::before { content: "\f102"; }
+.bi-archive::before { content: "\f10d"; }
+.bi-arrow-left::before { content: "\f12f"; }
+.bi-arrow-repeat::before { content: "\f130"; }
+.bi-bell::before { content: "\f18a"; }
+.bi-bell-fill::before { content: "\f189"; }
+.bi-box-arrow-right::before { content: "\f1c3"; }
+.bi-box-arrow-up::before { content: "\f1c6"; }
+.bi-box-seam::before { content: "\f1c7"; }
+.bi-bricks::before { content: "\f1ca"; }
+.bi-building::before { content: "\f1dd"; }
+.bi-buildings::before { content: "\f87d"; }
+.bi-calculator::before { content: "\f1e0"; }
+.bi-calendar-event::before { content: "\f1e8"; }
+.bi-cart3::before { content: "\f244"; }
+.bi-cash-stack::before { content: "\f246"; }
+.bi-check-circle::before { content: "\f26b"; }
+.bi-check-circle-fill::before { content: "\f26a"; }
+.bi-check2::before { content: "\f272"; }
+.bi-check2-all::before { content: "\f26f"; }
+.bi-check2-circle::before { content: "\f270"; }
+.bi-circle::before { content: "\f28a"; }
+.bi-circle-fill::before { content: "\f287"; }
+.bi-cone-striped::before { content: "\f2d2"; }
+.bi-exclamation-triangle::before { content: "\f33b"; }
+.bi-eye::before { content: "\f341"; }
+.bi-eye-slash::before { content: "\f340"; }
+.bi-file-earmark-bar-graph::before { content: "\f35a"; }
+.bi-file-earmark-pdf::before { content: "\f63e"; }
+.bi-files::before { content: "\f3c2"; }
+.bi-filetype-pdf::before { content: "\f756"; }
+.bi-funnel::before { content: "\f3e1"; }
+.bi-gear::before { content: "\f3e5"; }
+.bi-geo-alt::before { content: "\f3e8"; }
+.bi-grid::before { content: "\f3fc"; }
+.bi-grid-1x2::before { content: "\f3f4"; }
+.bi-house::before { content: "\f425"; }
+.bi-inbox::before { content: "\f42d"; }
+.bi-info-circle::before { content: "\f431"; }
+.bi-journal-text::before { content: "\f444"; }
+.bi-layout-three-columns::before { content: "\f465"; }
+.bi-list::before { content: "\f479"; }
+.bi-list-check::before { content: "\f473"; }
+.bi-paperclip::before { content: "\f4b3"; }
+.bi-pencil::before { content: "\f4cb"; }
+.bi-people::before { content: "\f4d0"; }
+.bi-percent::before { content: "\f4d1"; }
+.bi-person::before { content: "\f4e1"; }
+.bi-person-plus::before { content: "\f4dd"; }
+.bi-plus-lg::before { content: "\f64d"; }
+.bi-plus-slash-minus::before { content: "\f6aa"; }
+.bi-receipt::before { content: "\f50f"; }
+.bi-search::before { content: "\f52a"; }
+.bi-send::before { content: "\f6c0"; }
+.bi-shield-check::before { content: "\f52f"; }
+.bi-speedometer2::before { content: "\f580"; }
+.bi-tools::before { content: "\f5db"; }
+.bi-translate::before { content: "\f658"; }
+.bi-trash::before { content: "\f5de"; }
+.bi-trophy::before { content: "\f5e7"; }
+.bi-truck::before { content: "\f5ea"; }
+.bi-upload::before { content: "\f603"; }
+.bi-x-circle::before { content: "\f623"; }
+.bi-x-lg::before { content: "\f659"; }
+.bi-x-octagon-fill::before { content: "\f626"; }
