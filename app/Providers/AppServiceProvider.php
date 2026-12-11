@@ -62,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
             'quotation' => Models\Quotation::class,
             'supplier_proposal' => Models\SupplierProposal::class,
             'expense' => Models\Expense::class,
+            // CanteiroPulse: orçamento importado
+            'budget' => Models\Budget::class,
         ]);
         Paginator::useBootstrapFive();
 

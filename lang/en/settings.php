@@ -46,6 +46,7 @@ return [
         'suppliers' => 'Suppliers',
         'quotations' => 'Quotations',
         'expenses' => 'Expenses',
+        'budgets' => 'Imported budget',
         'reports' => 'Reports',
         'settings' => 'Settings',
     ],

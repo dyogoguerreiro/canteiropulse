@@ -467,6 +467,13 @@ $oc-sidebar-collapsed: 5rem;
     tfoot th, tfoot td { border-top: 1px solid var(--oc-border); }
 }
 
+// Orçamento importado: linhas de etapa e subetapa, e caixinhas de total na conferência
+.oc-budget-group th, .oc-budget-group td { background: var(--oc-surface-2); }
+.oc-budget-group--2 td { font-weight: 600; }
+.oc-budget-composition td { border-top: 0; }
+.oc-measure { max-width: 40rem; }
+.oc-kpi-mini { border: 1px solid var(--oc-border); border-radius: 12px; padding: .75rem 1rem; }
+
 // Diferenças: acima do cotado em vermelho, abaixo em verde (sempre com o sinal)
 .oc-diff-up { color: var(--oc-danger-text); }
 .oc-diff-down { color: var(--oc-success-text); }

@@ -46,6 +46,7 @@ return [
         'suppliers' => 'Fornecedores',
         'quotations' => 'Cotações',
         'expenses' => 'Despesas',
+        'budgets' => 'Orçamento importado',
         'reports' => 'Relatórios',
         'settings' => 'Configurações',
     ],

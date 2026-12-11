@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Budgets\BudgetImportController;
 use App\Http\Controllers\Costs\ExpenseController;
 use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Catalog\CatalogSetupController;
@@ -156,6 +157,14 @@ Route::middleware(['auth', 'auth.session', 'verified'])->group(function () {
     });
 
     // Despesas realizadas da obra (RF-111, RN-046)
+    // Importação do orçamento em Excel: enviar, conferir e confirmar (CanteiroPulse, etapa 1)
+    Route::prefix('/projects/{project}/budget/import')->name('budgets.import.')->group(function () {
+        Route::get('/', [BudgetImportController::class, 'create'])->name('create');
+        Route::post('/', [BudgetImportController::class, 'upload'])->middleware('throttle:10,1')->name('upload');
+        Route::get('/{token}', [BudgetImportController::class, 'review'])->name('review');
+        Route::post('/{token}', [BudgetImportController::class, 'confirm'])->middleware('throttle:10,1')->name('confirm');
+    });
+
     Route::post('/projects/{project}/expenses', [ExpenseController::class, 'store'])->middleware('throttle:30,1')->name('expenses.store');
     Route::delete('/projects/{project}/expenses/{expense}', [ExpenseController::class, 'destroy'])->scopeBindings()->name('expenses.destroy');
 

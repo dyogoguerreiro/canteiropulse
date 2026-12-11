@@ -19,10 +19,10 @@ use Illuminate\View\View;
 /** Obras: listagem, cadastro, edição, página com abas e arquivamento (RF-019 a RF-032, UC-005 a UC-008). */
 class ProjectController extends Controller
 {
-    public const TABS = ['overview', 'activities', 'issues', 'team', 'files', 'materials', 'quotations', 'costs'];
+    public const TABS = ['overview', 'activities', 'issues', 'team', 'files', 'materials', 'quotations', 'budget', 'costs'];
 
     /** Abas da Fase 4 e a permissão que cada uma exige. */
-    private const TAB_PERMISSIONS = ['materials' => 'quotations.view', 'quotations' => 'quotations.view', 'costs' => 'expenses.view'];
+    private const TAB_PERMISSIONS = ['materials' => 'quotations.view', 'quotations' => 'quotations.view', 'budget' => 'budgets.view', 'costs' => 'expenses.view'];
 
     private const SORTS = ['name', 'code', 'start_date', 'expected_end_date', 'created_at'];
 
@@ -114,6 +114,8 @@ class ProjectController extends Controller
             'quotations' => $data['quotations'] = $project->quotations()
                 ->with(['selectedProposal:id,total,supplier_id', 'selectedProposal.supplier:id,name,trade_name'])
                 ->withCount(['items', 'currentProposals'])->latest('quotation_date')->latest('id')->paginate(20)->withQueryString(),
+            'budget' => $data['budget'] = $project->activeBudget()
+                ->with(['importer:id,name', 'items.composition.inputs'])->first(),
             'costs' => $data += [
                 'costs' => $comparison->forProject($project),
                 'expenses' => $project->expenses()->with(['supplier:id,name,trade_name', 'attachments'])->latest('expense_date')->latest('id')->get(),

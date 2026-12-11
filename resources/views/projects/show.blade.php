@@ -37,7 +37,7 @@
     {{-- Abas em pílula (TCC 4.4). Cada aba só aparece para quem tem a permissão --}}
     @php
         $tabs = ['overview' => ['bi-grid', null], 'activities' => ['bi-list-check', null], 'issues' => ['bi-exclamation-triangle', null],
-            'materials' => ['bi-box-seam', 'quotations.view'], 'quotations' => ['bi-cart3', 'quotations.view'], 'costs' => ['bi-cash-coin', 'expenses.view'],
+            'materials' => ['bi-box-seam', 'quotations.view'], 'quotations' => ['bi-cart3', 'quotations.view'], 'budget' => ['bi-file-earmark-spreadsheet', 'budgets.view'], 'costs' => ['bi-cash-coin', 'expenses.view'],
             'team' => ['bi-people', null], 'files' => ['bi-paperclip', null]];
     @endphp
     <nav aria-label="{{ __('projects.tabs_label') }}" class="mb-4">
