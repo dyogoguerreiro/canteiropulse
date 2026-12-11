@@ -51,22 +51,17 @@ test('CA-041 / CA-042 concluir uma atividade atrasada atualiza os indicadores do
     expect($kpis()['activities_late'])->toBe(0);
 });
 
-test('RF-123 / RF-124 cotações em andamento e orçamentos vigentes vêm do banco, só da empresa atual', function () {
+test('RF-123 cotações em andamento vêm do banco, só da empresa atual', function () {
     [$organization, $user] = organizationWithUser();
     [$other, $otherUser] = organizationWithUser();
     quotationWithProposals($organization, $user, ['A' => ['10.00']]);   // aguardando propostas: em andamento
     quotationWithProposals($other, $otherUser, ['B' => ['10.00']]);     // outra empresa: não conta
-    $budget = budgetWithItem($organization, $user);
-    budgetWithItem($other, $otherUser);
-    actingIn($organization, $user);
-    app(App\Services\Budgets\BudgetService::class)->approve($budget, $user);
-    app(App\Services\Budgets\BudgetService::class)->revise($budget->fresh(), $user); // a versão 2 não conta como outro orçamento
 
     $kpis = collect($this->actingAs($user)->get(route('dashboard'))->viewData('kpis'))->pluck('value', 'key');
-    expect($kpis['quotations_open'])->toBe(1)->and($kpis['budgets_total'])->toBe(1);
+    expect($kpis['quotations_open'])->toBe(1)->and($kpis->has('budgets_total'))->toBeFalse();
 
-    // O colaborador não vê cotações nem orçamentos: os cartões nem aparecem
+    // O colaborador não vê cotações: o cartão nem aparece
     $worker = memberOf($organization, OrganizationRole::Collaborator);
     $keys = collect($this->actingAs($worker)->get(route('dashboard'))->viewData('kpis'))->pluck('key');
-    expect($keys)->not->toContain('quotations_open')->not->toContain('budgets_total');
+    expect($keys)->not->toContain('quotations_open');
 });

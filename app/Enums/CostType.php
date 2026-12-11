@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Classificação dos custos do orçamento e das despesas (RN-044). */
+/** Classificação dos custos das despesas (RN-044). */
 enum CostType: string
 {
     case Material = 'material';

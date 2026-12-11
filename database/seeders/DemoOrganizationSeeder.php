@@ -12,7 +12,7 @@ use Illuminate\Database\Seeder;
 /**
  * Empresa de demonstração com um usuário para cada papel (Quadro 2 do TCC).
  * A senha vem de DEMO_USER_PASSWORD no .env; o valor abaixo é só o padrão local.
- * As fases seguintes acrescentam obras, atividades, pendências, fornecedores, cotações e orçamentos.
+ * As fases seguintes acrescentam obras, atividades, pendências, fornecedores, cotações e despesas.
  */
 class DemoOrganizationSeeder extends Seeder
 {

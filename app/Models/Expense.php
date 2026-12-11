@@ -13,7 +13,7 @@ class Expense extends Model
 {
     use BelongsToOrganization;
 
-    protected $fillable = ['budget_item_id', 'supplier_id', 'cost_type', 'description', 'amount', 'expense_date', 'document_number'];
+    protected $fillable = ['supplier_id', 'cost_type', 'description', 'amount', 'expense_date', 'document_number'];
 
     protected function casts(): array
     {
@@ -23,11 +23,6 @@ class Expense extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class)->withTrashed();
-    }
-
-    public function budgetItem(): BelongsTo
-    {
-        return $this->belongsTo(BudgetItem::class);
     }
 
     public function supplier(): BelongsTo

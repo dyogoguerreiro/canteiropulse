@@ -12,7 +12,7 @@ return [
         'issues' => 'Issues',
         'quotations' => 'Quotations',
         'suppliers' => 'Supplier comparison',
-        'budgets' => 'Budgets',
+        'expenses' => 'Expenses',
     ],
     'fields' => [
         'type' => 'report type',
@@ -26,7 +26,7 @@ return [
         'issues' => 'Period by issue registration date.',
         'quotations' => 'Period by quotation date.',
         'suppliers' => 'Current proposals of quotations in the period (by quotation date).',
-        'budgets' => 'Period by version creation date.',
+        'expenses' => 'Period by expense date.',
     ],
     'summary' => [
         'count' => 'Records',
@@ -36,7 +36,7 @@ return [
         'chosen_total' => 'Total of chosen proposals',
         'suppliers' => 'Suppliers',
         'proposals' => 'Proposals',
-        'approved_total' => 'Total of approved versions',
+        'expenses_total' => 'Total expenses',
     ],
     'columns' => [
         'code' => 'Code',
@@ -65,8 +65,8 @@ return [
         'average' => 'Average proposal total',
         'selected_total' => 'Chosen total',
         'delivery' => 'Average lead time (days)',
-        'direct_cost' => 'Direct cost',
-        'bdi' => 'BDI',
+        'cost_type' => 'Cost type',
+        'amount' => 'Amount',
     ],
     'late' => 'late',
     'empty_title' => 'No records for these filters',

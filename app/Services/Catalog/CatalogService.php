@@ -27,7 +27,7 @@ class CatalogService
 
     /**
      * Atualiza o cadastro. Se o preço de referência mudar, guarda o preço anterior no histórico (RN-025).
-     * Cotações e orçamentos já gravados não mudam: eles têm cópia própria dos valores (CA-033).
+     * Cotações já gravadas não mudam: elas têm cópia própria dos valores (CA-033).
      */
     public function update(CatalogItem $item, array $data, User $user): CatalogItem
     {

@@ -52,7 +52,7 @@ return [
         'files' => 'Files',
         'materials' => 'Materials',
         'quotations' => 'Quotations',
-        'budget' => 'Budget',
+        'costs' => 'Costs',
         'reports' => 'Reports',
     ],
     'kpi' => [

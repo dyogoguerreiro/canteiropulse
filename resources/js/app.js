@@ -81,15 +81,4 @@ document.addEventListener('DOMContentLoaded', () => {
         kind?.addEventListener('change', sync);
         if (kind) sync();
     });
-
-    // Item do orçamento: ao escolher do catálogo, preenche a descrição se ela estiver vazia
-    document.querySelectorAll('[data-oc-fill-description]').forEach((list) => {
-        const target = document.getElementById(list.dataset.ocFillDescription);
-        list.addEventListener('change', () => {
-            const text = list.selectedOptions[0]?.textContent ?? '';
-            if (target && list.value && !target.value) {
-                target.value = text.replace(/^[^–]*–\s*/, '').replace(/\s*\([^)]*\)\s*$/, '');
-            }
-        });
-    });
 });

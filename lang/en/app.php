@@ -2,7 +2,7 @@
 
 return [
     'tagline' => 'Construction project management',
-    'meta_description' => 'CanteiroPulse: manage construction projects, activities, issues, quotations and budgets.',
+    'meta_description' => 'CanteiroPulse: manage construction projects, activities, issues, schedules, quotations and expenses.',
     'skip_to_content' => 'Skip to content',
     'main_menu' => 'Main menu',
     'toggle_menu' => 'Show or collapse the menu',
@@ -48,7 +48,6 @@ return [
         'catalog' => 'Materials and services',
         'suppliers' => 'Suppliers',
         'quotations' => 'Quotations',
-        'budgets' => 'Budgets',
         'reports' => 'Reports',
         'users' => 'Users and team',
         'settings' => 'Settings',

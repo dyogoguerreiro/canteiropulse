@@ -6,7 +6,6 @@ use App\Enums\IssueStatus;
 use App\Enums\ProjectStatus;
 use App\Enums\QuotationStatus;
 use App\Models\Activity;
-use App\Models\Budget;
 use App\Models\ActivityUpdate;
 use App\Models\Issue;
 use App\Models\Organization;
@@ -61,10 +60,6 @@ class DashboardMetrics
             $cards[] = $card('quotations_open', 'bi-cart3', Quotation::visibleTo($user)->whereIn('status', [
                 QuotationStatus::Draft->value, QuotationStatus::AwaitingProposals->value, QuotationStatus::UnderAnalysis->value,
             ])->count());
-        }
-        // RF-124: orçamentos da empresa; as versões de um mesmo orçamento têm o mesmo código e contam uma vez.
-        if ($user->can('budgets.view')) {
-            $cards[] = $card('budgets_total', 'bi-calculator', Budget::visibleTo($user)->distinct()->count('code'), 'success');
         }
 
         return $cards;

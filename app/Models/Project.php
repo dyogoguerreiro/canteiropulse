@@ -63,11 +63,6 @@ class Project extends Model
         return $this->hasMany(Quotation::class);
     }
 
-    public function budgets(): HasMany
-    {
-        return $this->hasMany(Budget::class);
-    }
-
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);

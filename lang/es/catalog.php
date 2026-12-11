@@ -10,7 +10,7 @@ return [
     'new' => ['materials' => 'Nuevo material', 'services' => 'Nuevo servicio'],
     'search_hint' => 'Código o descripción',
     'empty_title' => 'No se encontraron ítems',
-    'empty_text' => 'Registre materiales y servicios para usarlos en cotizaciones y presupuestos.',
+    'empty_text' => 'Registre materiales y servicios para usarlos en cotizaciones.',
     'fields' => [
         'code' => 'código',
         'description' => 'descripción',

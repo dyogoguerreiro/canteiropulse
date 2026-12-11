@@ -34,12 +34,11 @@ return [
         'admin' => 'Administrador de la organización',
         'manager' => 'Gerente de obras',
         'technical_lead' => 'Responsable técnico',
-        'estimator' => 'Presupuestista o comprador',
+        'estimator' => 'Comprador',
         'collaborator' => 'Colaborador',
     ],
     'cost_type' => ['material' => 'Material', 'service' => 'Servicio', 'labor' => 'Mano de obra', 'equipment' => 'Equipo', 'additional' => 'Gasto adicional'],
     'quotation_status' => ['draft' => 'En elaboración', 'awaiting_proposals' => 'Esperando propuestas', 'under_analysis' => 'En análisis', 'approved' => 'Aprobada', 'closed' => 'Cerrada', 'cancelled' => 'Cancelada'],
     'proposal_status' => ['received' => 'Recibida', 'selected' => 'Elegida', 'superseded' => 'Sustituida'],
-    'budget_status' => ['draft' => 'Borrador', 'approved' => 'Aprobado', 'superseded' => 'Sustituido'],
     'category_type' => ['material' => 'Material', 'service' => 'Servicio', 'supplier' => 'Proveedor'],
 ];

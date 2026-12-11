@@ -16,7 +16,6 @@ return [
         'issues_open' => 'Pendências abertas',
         'quotations_open' => 'Cotações em andamento',
         'progress_updates' => 'Avanços na semana',
-        'budgets_total' => 'Orçamentos',
     ],
     'empty_title' => 'Sua primeira obra aparece aqui',
     'empty_text' => 'Depois de cadastrar obras, este painel mostra o avanço físico, os prazos, as pendências e os custos de cada uma.',
@@ -32,7 +31,7 @@ return [
     'steps' => [
         'account' => ['title' => 'Criar sua conta', 'text' => 'Conta criada e e-mail confirmado.'],
         'company' => ['title' => 'Completar os dados da empresa', 'text' => 'CPF ou CNPJ e endereço, usados nos relatórios.'],
-        'team' => ['title' => 'Convidar sua equipe', 'text' => 'Gerentes, responsáveis técnicos, orçamentistas e colaboradores.'],
+        'team' => ['title' => 'Convidar sua equipe', 'text' => 'Gerentes, responsáveis técnicos, compradores e colaboradores.'],
         'project' => [
             'title' => 'Cadastrar a primeira obra',
             'text' => 'Com atividades, equipe e pendências.',

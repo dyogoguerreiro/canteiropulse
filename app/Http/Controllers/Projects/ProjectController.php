@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Enums\ActivityStatus;
-use App\Enums\BudgetStatus;
-use App\Models\BudgetItem;
 use App\Models\Supplier;
-use App\Services\Budgets\CostComparison;
+use App\Services\Costs\CostComparison;
 use App\Enums\IssueStatus;
 use App\Enums\ProjectStatus;
 use App\Http\Controllers\Controller;
@@ -21,10 +19,10 @@ use Illuminate\View\View;
 /** Obras: listagem, cadastro, edição, página com abas e arquivamento (RF-019 a RF-032, UC-005 a UC-008). */
 class ProjectController extends Controller
 {
-    public const TABS = ['overview', 'activities', 'issues', 'team', 'files', 'materials', 'quotations', 'budget'];
+    public const TABS = ['overview', 'activities', 'issues', 'team', 'files', 'materials', 'quotations', 'costs'];
 
     /** Abas da Fase 4 e a permissão que cada uma exige. */
-    private const TAB_PERMISSIONS = ['materials' => 'quotations.view', 'quotations' => 'quotations.view', 'budget' => 'budgets.view'];
+    private const TAB_PERMISSIONS = ['materials' => 'quotations.view', 'quotations' => 'quotations.view', 'costs' => 'expenses.view'];
 
     private const SORTS = ['name', 'code', 'start_date', 'expected_end_date', 'created_at'];
 
@@ -116,16 +114,10 @@ class ProjectController extends Controller
             'quotations' => $data['quotations'] = $project->quotations()
                 ->with(['selectedProposal:id,total,supplier_id', 'selectedProposal.supplier:id,name,trade_name'])
                 ->withCount(['items', 'currentProposals'])->latest('quotation_date')->latest('id')->paginate(20)->withQueryString(),
-            'budget' => $data += [
-                'budgets' => $project->budgets()
-                    ->whereRaw('budgets.version = (select max(b2.version) from budgets b2 where b2.organization_id = budgets.organization_id and b2.code = budgets.code)')
-                    ->latest('updated_at')->get(),
+            'costs' => $data += [
                 'costs' => $comparison->forProject($project),
                 'expenses' => $project->expenses()->with(['supplier:id,name,trade_name', 'attachments'])->latest('expense_date')->latest('id')->get(),
-                'expenseSuppliers' => $user->can('budgets.manage') ? Supplier::active()->orderBy('name')->get(['id', 'name', 'trade_name']) : collect(),
-                'budgetItems' => $user->can('budgets.manage') ? BudgetItem::query()
-                    ->whereHas('budget', fn ($b) => $b->where('project_id', $project->id)->where('status', BudgetStatus::Approved->value))
-                    ->orderBy('description')->get(['id', 'description', 'cost_type']) : collect(),
+                'expenseSuppliers' => $user->can('expenses.manage') ? Supplier::active()->orderBy('name')->get(['id', 'name', 'trade_name']) : collect(),
             ],
         };
 

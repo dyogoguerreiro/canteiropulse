@@ -8,7 +8,7 @@ return [
     'mark_all' => 'Mark all as read',
     'all_read' => 'All notifications were marked as read.',
     'empty_title' => 'No notifications',
-    'empty_text' => 'You will be notified when you are assigned an activity or issue, when an issue you registered is resolved and when a budget you created is approved.',
+    'empty_text' => 'You will be notified when you are assigned an activity or issue and when an issue you registered is resolved.',
     'unread' => 'unread',
     'open' => 'Open',
     'messages' => [
@@ -16,7 +16,6 @@ return [
         'activity_overdue' => 'The activity ":name" in project :project is past its due date.',
         'issue_assigned' => ':actor assigned you the issue ":title" in project :project.',
         'issue_resolved' => ':actor resolved the issue ":title" you registered in project :project.',
-        'budget_approved' => ':actor approved budget :code v:version of project :project.',
     ],
     'overdue_sent' => 'Overdue notices sent: :count.',
 ];

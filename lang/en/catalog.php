@@ -10,7 +10,7 @@ return [
     'new' => ['materials' => 'New material', 'services' => 'New service'],
     'search_hint' => 'Code or description',
     'empty_title' => 'No items found',
-    'empty_text' => 'Add materials and services to use them in quotations and budgets.',
+    'empty_text' => 'Add materials and services to use them in quotations.',
     'fields' => [
         'code' => 'code',
         'description' => 'description',

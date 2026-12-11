@@ -5,8 +5,7 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\Budgets\BudgetController;
-use App\Http\Controllers\Budgets\ExpenseController;
+use App\Http\Controllers\Costs\ExpenseController;
 use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Catalog\CatalogSetupController;
 use App\Http\Controllers\DashboardController;
@@ -148,18 +147,6 @@ Route::middleware(['auth', 'auth.session', 'verified'])->group(function () {
         Route::post('/proposals', [ProposalController::class, 'store'])->name('proposals.store');
         Route::get('/proposals/{proposal}/revise', [ProposalController::class, 'edit'])->name('proposals.edit');
         Route::put('/proposals/{proposal}', [ProposalController::class, 'update'])->name('proposals.update');
-    });
-
-    // Orçamentos por etapas, BDI e versões (RF-102 a RF-115)
-    Route::resource('budgets', BudgetController::class)->only(['index', 'create', 'store', 'show', 'update']);
-    Route::scopeBindings()->prefix('/budgets/{budget}')->name('budgets.')->group(function () {
-        Route::post('/stages', [BudgetController::class, 'storeStage'])->name('stages.store');
-        Route::delete('/stages/{stage}', [BudgetController::class, 'destroyStage'])->name('stages.destroy');
-        Route::post('/items', [BudgetController::class, 'storeItem'])->name('items.store');
-        Route::delete('/items/{item}', [BudgetController::class, 'destroyItem'])->name('items.destroy');
-        Route::post('/approve', [BudgetController::class, 'approve'])->name('approve');
-        Route::post('/revise', [BudgetController::class, 'revise'])->name('revise');
-        Route::get('/pdf', [BudgetController::class, 'pdf'])->middleware('throttle:20,1')->name('pdf'); // RF-132
     });
 
     // Relatórios com filtros e PDF (RF-127 a RF-134)

@@ -107,29 +107,27 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
             'comparacao-propostas': '/quotations/1/compare',
             'comparacao-em-analise': '/quotations/2/compare',
             'proposta-formulario': '/quotations/2/proposals/create',
-            orcamentos: '/budgets',
-            'orcamento-detalhe': '/budgets/2',
             'obra-materiais': '/projects/1?tab=materials',
             'obra-cotacoes': '/projects/1?tab=quotations',
-            'obra-orcamento': '/projects/1?tab=budget',
+            'obra-custos': '/projects/1?tab=costs',
             // Fase 5: relatórios com filtros (RF-127 a RF-133)
             relatorios: '/reports?type=projects',
             'relatorio-atividades': '/reports?type=activities&project_id=1',
             'relatorio-cotacoes': '/reports?type=quotations',
             'relatorio-fornecedores': '/reports?type=suppliers',
-            'relatorio-orcamentos': '/reports?type=budgets',
+            'relatorio-despesas': '/reports?type=expenses',
         }
-        : { obras: '/projects', 'obra-visao-geral': '/projects/1', atividades: '/activities', 'comparacao-propostas': '/quotations/1/compare', 'obra-orcamento': '/projects/1?tab=budget', relatorios: '/reports?type=activities' };
+        : { obras: '/projects', 'obra-visao-geral': '/projects/1', atividades: '/activities', 'comparacao-propostas': '/quotations/1/compare', 'obra-custos': '/projects/1?tab=costs', relatorios: '/reports?type=activities' };
     for (const [file, path] of Object.entries(telas)) {
         const response = await page.goto(`${BASE}${path}`);
         if (!response.ok()) errors.push(`${path}: HTTP ${response.status()}`);
         await page.screenshot({ path: `${OUT}/${file}-${name}.png`, fullPage: true });
     }
     if (name === 'desktop') {
-        // RF-132 e RF-134: exemplos reais dos PDFs, gravados com a sessão do navegador
+        // RF-134: exemplos reais dos PDFs, gravados com a sessão do navegador
         mkdirSync('docs/resultados/pdf', { recursive: true });
         for (const [file, path] of Object.entries({
-            'orcamento-ORC-2026-0001-v2': '/budgets/2/pdf',
+            'relatorio-despesas': '/reports/pdf?type=expenses',
             'relatorio-obras': '/reports/pdf?type=projects',
             'relatorio-cotacoes': '/reports/pdf?type=quotations',
             'relatorio-fornecedores': '/reports/pdf?type=suppliers',

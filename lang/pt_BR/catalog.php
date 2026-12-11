@@ -10,7 +10,7 @@ return [
     'new' => ['materials' => 'Novo material', 'services' => 'Novo serviço'],
     'search_hint' => 'Código ou descrição',
     'empty_title' => 'Nenhum item encontrado',
-    'empty_text' => 'Cadastre materiais e serviços para usar nas cotações e nos orçamentos.',
+    'empty_text' => 'Cadastre materiais e serviços para usar nas cotações.',
     'fields' => [
         'code' => 'código',
         'description' => 'descrição',

@@ -20,7 +20,6 @@ class Navigation
         ['key' => 'catalog', 'icon' => 'bi-box-seam', 'route' => 'catalog.index', 'can' => ['materials.view']],
         ['key' => 'suppliers', 'icon' => 'bi-truck', 'route' => 'suppliers.index', 'can' => ['suppliers.view']],
         ['key' => 'quotations', 'icon' => 'bi-cart3', 'route' => 'quotations.index', 'can' => ['quotations.view']],
-        ['key' => 'budgets', 'icon' => 'bi-calculator', 'route' => 'budgets.index', 'can' => ['budgets.view']],
         ['key' => 'reports', 'icon' => 'bi-file-earmark-bar-graph', 'route' => 'reports.index', 'can' => ['reports.view']],
         ['key' => 'users', 'icon' => 'bi-people', 'route' => 'users.index', 'can' => ['users.view']],
         ['key' => 'settings', 'icon' => 'bi-gear', 'route' => 'settings.index', 'can' => ['settings.manage']],

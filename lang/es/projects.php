@@ -52,7 +52,7 @@ return [
         'files' => 'Archivos',
         'materials' => 'Materiales',
         'quotations' => 'Cotizaciones',
-        'budget' => 'Presupuesto',
+        'costs' => 'Costos',
         'reports' => 'Informes',
     ],
     'kpi' => [

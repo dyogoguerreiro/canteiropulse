@@ -11,8 +11,7 @@ use App\Models\Quotation;
 use App\Models\Service;
 use App\Models\Unit;
 use App\Models\User;
-use App\Services\Budgets\BudgetService;
-use App\Services\Budgets\ExpenseService;
+use App\Services\Costs\ExpenseService;
 use App\Services\Catalog\CatalogService;
 use App\Services\Organizations\CurrentOrganization;
 use App\Services\Quotations\QuotationService;
@@ -21,8 +20,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Dados de demonstração da Fase 4: catálogo, fornecedores, cotações com propostas e um orçamento
- * com versões e despesas. Tudo passa pelos Services, então os cálculos são os mesmos do sistema.
+ * Dados de demonstração da Fase 4: catálogo, fornecedores, cotações com propostas e despesas. Tudo passa pelos Services, então os cálculos são os mesmos do sistema.
  */
 class DemoPurchasingSeeder extends Seeder
 {
@@ -31,7 +29,6 @@ class DemoPurchasingSeeder extends Seeder
         private readonly CatalogService $catalog,
         private readonly SupplierService $suppliers,
         private readonly QuotationService $quotations,
-        private readonly BudgetService $budgets,
         private readonly ExpenseService $expenses,
     ) {}
 
@@ -104,28 +101,13 @@ class DemoPurchasingSeeder extends Seeder
             $q3 = $this->quotations->create($aurora, ['description' => 'Concreto e brita para as vigas de cobertura', 'quotation_date' => now()], $buyer);
             $this->quotations->addItem($q3, $m['MAT-003'], '12');
 
-            // Orçamento da obra Aurora: v1 aprovada e revisada para v2, que também é aprovada (RN-047)
-            $budget = $this->budgets->create($aurora, ['description' => 'Orçamento de execução – estrutura e alvenaria', 'bdi_percent' => '22.50'], $buyer);
-            $structure = $this->budgets->addStage($budget, 'Estrutura');
-            $walls = $this->budgets->addStage($budget, 'Alvenaria');
-            $this->budgets->addItem($budget, ['budget_stage_id' => $structure->id, 'cost_type' => 'material', 'itemable_type' => 'material', 'itemable_id' => $m['MAT-005']->id, 'description' => 'Vergalhão CA-50 10 mm', 'unit_id' => $unit('pç'), 'quantity' => '60', 'unit_cost' => '50.00']);
-            $this->budgets->addItem($budget, ['budget_stage_id' => $structure->id, 'cost_type' => 'equipment', 'description' => 'Locação de betoneira', 'unit_id' => $unit('mês'), 'quantity' => '4', 'unit_cost' => '450.00']);
-            $this->budgets->addItem($budget, ['budget_stage_id' => $walls->id, 'cost_type' => 'material', 'itemable_type' => 'material', 'itemable_id' => $m['MAT-004']->id, 'description' => 'Bloco cerâmico 9x19x29 cm', 'unit_id' => $unit('un'), 'quantity' => '9500', 'unit_cost' => '1.30']);
-            $this->budgets->addItem($budget, ['budget_stage_id' => $walls->id, 'cost_type' => 'material', 'itemable_type' => 'material', 'itemable_id' => $m['MAT-001']->id, 'description' => 'Cimento CP II-E 32', 'unit_id' => $unit('sc'), 'quantity' => '120', 'unit_cost' => '38.90']);
-            $this->budgets->addItem($budget, ['budget_stage_id' => $walls->id, 'cost_type' => 'labor', 'itemable_type' => 'service', 'itemable_id' => $masonry->id, 'description' => 'Assentamento de alvenaria', 'unit_id' => $unit('m²'), 'quantity' => '760', 'unit_cost' => '32.00']);
-            $this->budgets->approve($budget, $manager);
-            $v2 = $this->budgets->revise($budget, $buyer);
-            $this->budgets->update($v2, ['description' => $v2->description, 'bdi_percent' => '24.00'], $buyer);
-            $this->budgets->approve($v2, $manager);
-
             // Despesas realizadas (RN-046)
-            $bricks = $v2->items()->where('description', 'like', 'Bloco%')->first();
-            $this->expenses->create($aurora, ['cost_type' => 'material', 'description' => 'Blocos cerâmicos – 1ª entrega', 'amount' => '6450.00', 'expense_date' => now()->subDays(6), 'document_number' => 'NF 18.204', 'supplier_id' => $chosen->supplier_id, 'budget_item_id' => $bricks?->id], $buyer);
+            $this->expenses->create($aurora, ['cost_type' => 'material', 'description' => 'Blocos cerâmicos – 1ª entrega', 'amount' => '6450.00', 'expense_date' => now()->subDays(6), 'document_number' => 'NF 18.204', 'supplier_id' => $chosen->supplier_id], $buyer);
             $this->expenses->create($aurora, ['cost_type' => 'equipment', 'description' => 'Locação de betoneira – mês 1', 'amount' => '480.00', 'expense_date' => now()->subDays(25)], $buyer);
             $this->expenses->create($aurora, ['cost_type' => 'labor', 'description' => 'Medição 1 – alvenaria (210 m²)', 'amount' => '6930.00', 'expense_date' => now()->subDays(2)], $buyer);
         });
 
-        $this->command?->info('Catálogo, fornecedores, cotações e orçamento de demonstração criados.');
+        $this->command?->info('Catálogo, fornecedores, cotações e despesas de demonstração criados.');
     }
 
     /** CNPJ válido a partir dos 12 primeiros dígitos (só para os dados de demonstração). */

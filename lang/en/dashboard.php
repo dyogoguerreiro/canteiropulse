@@ -15,7 +15,6 @@ return [
         'issues_open' => 'Open issues',
         'quotations_open' => 'Open quotations',
         'progress_updates' => 'Progress updates this week',
-        'budgets_total' => 'Budgets',
     ],
     'empty_title' => 'Your first project will show up here',
     'empty_text' => 'Once you add projects, this dashboard shows the progress, deadlines, issues and costs of each one.',
@@ -31,7 +30,7 @@ return [
     'steps' => [
         'account' => ['title' => 'Create your account', 'text' => 'Account created and email confirmed.'],
         'company' => ['title' => 'Complete your company details', 'text' => 'Tax ID and address, used in reports.'],
-        'team' => ['title' => 'Invite your team', 'text' => 'Managers, technical leads, estimators and collaborators.'],
+        'team' => ['title' => 'Invite your team', 'text' => 'Managers, technical leads, buyers and collaborators.'],
         'project' => [
             'title' => 'Create your first project',
             'text' => 'With activities, team and issues.',

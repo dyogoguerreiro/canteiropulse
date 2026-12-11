@@ -113,7 +113,7 @@ test('RF-016 administrador envia o logotipo, guardado em pasta privada e servido
     expect($path)->toStartWith('organizations/'.$organization->id.'/logo/');
     Storage::disk('local')->assertExists($path);
     expect($organization->logoDataUri())->toStartWith('data:image/png;base64,');
-    $this->actingAs($admin)->get(route('budgets.pdf', budgetWithItem($organization, $admin)))->assertOk();
+    $this->actingAs($admin)->get(route('reports.pdf', ['type' => 'projects']))->assertOk();
     $this->actingAs($admin)->get(route('settings.logo'))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
 
     // Outra empresa não enxerga este logotipo: recebe o dela (inexistente)

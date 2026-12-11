@@ -16,8 +16,8 @@ const BROWSERS = {
 };
 const VIEWPORTS = { celular: { width: 375, height: 812 }, tablet: { width: 768, height: 1024 }, computador: { width: 1366, height: 900 }, monitor: { width: 1440, height: 900 } };
 const PAGES = [
-    '/dashboard', '/projects', '/projects/1', '/projects/1?tab=budget', '/activities', '/issues',
-    '/catalog/materials', '/suppliers', '/quotations/1', '/quotations/1/compare', '/budgets/2',
+    '/dashboard', '/projects', '/projects/1', '/projects/1?tab=costs', '/activities', '/issues',
+    '/catalog/materials', '/suppliers', '/quotations/1', '/quotations/1/compare',
     '/reports?type=projects', '/notifications', '/users', '/settings',
 ];
 

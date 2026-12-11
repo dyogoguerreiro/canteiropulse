@@ -5,7 +5,7 @@ namespace App\Policies;
 use App\Models\Supplier;
 use App\Models\User;
 
-/** Fornecedores (Quadro 3: E admin, gerente e orçamentista; C técnico). Isolados por empresa (CA-024). */
+/** Fornecedores (Quadro 3: E admin, gerente e comprador; C técnico). Isolados por empresa (CA-024). */
 class SupplierPolicy
 {
     public function viewAny(User $user): bool

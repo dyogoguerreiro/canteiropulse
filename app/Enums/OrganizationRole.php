@@ -20,7 +20,7 @@ enum OrganizationRole: string
     /** Módulos que recebem as permissões "view" e "manage". */
     public const MODULES = [
         'organization', 'users', 'projects', 'teams', 'activities', 'issues',
-        'materials', 'suppliers', 'quotations', 'budgets', 'reports', 'settings',
+        'materials', 'suppliers', 'quotations', 'expenses', 'reports', 'settings',
     ];
 
     /** Permissões parciais do colaborador (P no quadro). */
@@ -56,15 +56,15 @@ enum OrganizationRole: string
             self::Admin => self::allPermissions(),
             self::Manager => [
                 ...$view('organization', 'users'),
-                ...$edit('projects', 'teams', 'activities', 'issues', 'materials', 'suppliers', 'quotations', 'budgets', 'reports'),
+                ...$edit('projects', 'teams', 'activities', 'issues', 'materials', 'suppliers', 'quotations', 'expenses', 'reports'),
             ],
             self::TechnicalLead => [
-                ...$view('projects', 'teams', 'materials', 'suppliers', 'quotations', 'budgets', 'reports'),
+                ...$view('projects', 'teams', 'materials', 'suppliers', 'quotations', 'expenses', 'reports'),
                 ...$edit('activities', 'issues'),
             ],
             self::Estimator => [
                 ...$view('projects', 'activities', 'issues', 'reports'),
-                ...$edit('materials', 'suppliers', 'quotations', 'budgets'),
+                ...$edit('materials', 'suppliers', 'quotations', 'expenses'),
             ],
             self::Collaborator => self::PARTIAL,
         };

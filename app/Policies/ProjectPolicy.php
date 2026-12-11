@@ -6,7 +6,7 @@ use App\Models\Project;
 use App\Models\User;
 
 /**
- * Permissões sobre obras (Quadro 3: E para admin e gerente, C para técnico e orçamentista, P para colaborador).
+ * Permissões sobre obras (Quadro 3: E para admin e gerente, C para técnico e comprador, P para colaborador).
  * A empresa já foi conferida pelo filtro global; aqui se confere o papel (RN-003).
  */
 class ProjectPolicy

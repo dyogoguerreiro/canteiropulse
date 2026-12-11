@@ -6,7 +6,7 @@ use App\Models\Issue;
 use App\Models\Project;
 use App\Models\User;
 
-/** Permissões sobre pendências (Quadro 3: E admin, gerente e técnico; C orçamentista; P colaborador). */
+/** Permissões sobre pendências (Quadro 3: E admin, gerente e técnico; C comprador; P colaborador). */
 class IssuePolicy
 {
     public function viewAny(User $user): bool

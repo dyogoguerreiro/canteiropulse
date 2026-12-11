@@ -6,7 +6,7 @@ use App\Models\Activity;
 use App\Models\Project;
 use App\Models\User;
 
-/** Permissões sobre atividades (Quadro 3: E admin, gerente e técnico; C orçamentista; P colaborador). */
+/** Permissões sobre atividades (Quadro 3: E admin, gerente e técnico; C comprador; P colaborador). */
 class ActivityPolicy
 {
     public function viewAny(User $user): bool

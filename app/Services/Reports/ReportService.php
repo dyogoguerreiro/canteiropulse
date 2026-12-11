@@ -4,7 +4,7 @@ namespace App\Services\Reports;
 
 use App\Enums\ProposalStatus;
 use App\Models\Activity;
-use App\Models\Budget;
+use App\Models\Expense;
 use App\Models\Issue;
 use App\Models\Project;
 use App\Models\Quotation;
@@ -31,7 +31,7 @@ class ReportService
         'issues' => ['issues.view', 'issues.view_assigned'],
         'quotations' => ['quotations.view'],
         'suppliers' => ['quotations.view'],
-        'budgets' => ['budgets.view'],
+        'expenses' => ['expenses.view'],
     ];
 
     /** @return list<string> tipos que o usuário pode gerar */
@@ -52,7 +52,7 @@ class ReportService
             'issues' => $this->issues($filters, $user),
             'quotations' => $this->quotations($filters, $user),
             'suppliers' => $this->suppliers($filters, $user),
-            'budgets' => $this->budgets($filters, $user),
+            'expenses' => $this->expenses($filters, $user),
         };
     }
 
@@ -213,30 +213,28 @@ class ReportService
         );
     }
 
-    // RF-132: orçamentos (todas as versões), filtrados pela data de criação
-    private function budgets(array $f, User $user): array
+    // Despesas realizadas (RF-111), filtradas pela data da despesa. Substitui o relatório de orçamentos.
+    private function expenses(array $f, User $user): array
     {
-        $query = Budget::visibleTo($user)->with('project:id,code')->orderBy('code')->orderBy('version');
+        $query = Expense::query()->whereHas('project', fn ($q) => $q->visibleTo($user))
+            ->with(['project:id,code', 'supplier:id,name,trade_name'])->orderBy('expense_date')->orderBy('id');
         $this->project($query, $f);
-        $this->period($query, 'created_at', $f);
+        $this->period($query, 'expense_date', $f);
         [$items, $truncated] = $this->take($query);
 
-        $rows = $items->map(fn (Budget $b) => [
-            'code' => $b->code.' v'.$b->version,
-            'project' => $b->project->code,
-            'description' => (string) $b->description,
-            'status' => $b->status->label(),
-            'direct_cost' => Format::money($b->direct_cost),
-            'bdi' => Format::percent($b->bdi_percent, 2),
-            'total' => Format::money($b->total),
+        $rows = $items->map(fn (Expense $e) => [
+            'date' => Format::date($e->expense_date),
+            'project' => $e->project->code,
+            'description' => (string) $e->description,
+            'cost_type' => $e->cost_type->label(),
+            'supplier' => $e->supplier?->displayName() ?? '—',
+            'amount' => Format::money($e->amount),
         ])->all();
 
-        $approved = $items->filter(fn (Budget $b) => $b->status->value === 'approved')->map(fn ($b) => (string) $b->total);
-
         return $this->result(
-            ['code', 'project', 'description', 'status', 'direct_cost' => true, 'bdi' => true, 'total' => true],
+            ['date', 'project', 'description', 'cost_type', 'supplier', 'amount' => true],
             $rows,
-            [[__('reports.summary.count'), (string) count($rows)], [__('reports.summary.approved_total'), Format::money(Decimal::sum($approved))]],
+            [[__('reports.summary.count'), (string) count($rows)], [__('reports.summary.expenses_total'), Format::money(Decimal::sum($items->map(fn ($e) => (string) $e->amount)))]],
             $truncated,
         );
     }

@@ -3,7 +3,7 @@
 // Textos gerais da interface (layout, menu e cabeçalho)
 return [
     'tagline' => 'Gestão de obras e serviços',
-    'meta_description' => 'CanteiroPulse: gestão de obras, atividades, pendências, cotações e orçamentos da construção civil.',
+    'meta_description' => 'CanteiroPulse: gestão de obras, atividades, pendências, cronograma, cotações e despesas da construção civil.',
     'skip_to_content' => 'Pular para o conteúdo',
     'main_menu' => 'Menu principal',
     'toggle_menu' => 'Mostrar ou recolher o menu',
@@ -49,7 +49,6 @@ return [
         'catalog' => 'Materiais e serviços',
         'suppliers' => 'Fornecedores',
         'quotations' => 'Cotações',
-        'budgets' => 'Orçamentos',
         'reports' => 'Relatórios',
         'users' => 'Usuários e equipe',
         'settings' => 'Configurações',

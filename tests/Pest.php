@@ -115,14 +115,11 @@ function quotationWithProposals(Organization $organization, User $user, array $o
     return [$quotation->fresh(), $proposals];
 }
 
-/** Orçamento com uma etapa e um item (CA-036 a CA-040, RF-132). */
-function budgetWithItem(App\Models\Organization $organization, App\Models\User $user, string $quantity = '50', string $unitCost = '20.00', string $bdi = '0'): App\Models\Budget
+/** Despesa lançada numa obra nova da empresa (RF-111). */
+function expenseFor(App\Models\Organization $organization, App\Models\User $user, string $amount = '1000.00'): App\Models\Expense
 {
     actingIn($organization, $user);
-    $service = app(App\Services\Budgets\BudgetService::class);
-    $budget = $service->create(projectFor($organization), ['description' => 'Execução', 'bdi_percent' => $bdi], $user);
-    $stage = $service->addStage($budget, 'Alvenaria');
-    $service->addItem($budget, ['budget_stage_id' => $stage->id, 'cost_type' => 'material', 'description' => 'Bloco', 'unit_id' => unitId(), 'quantity' => $quantity, 'unit_cost' => $unitCost]);
 
-    return $budget->fresh();
+    return app(App\Services\Costs\ExpenseService::class)->create(projectFor($organization),
+        ['cost_type' => 'material', 'description' => 'Blocos', 'amount' => $amount, 'expense_date' => now()->toDateString()], $user);
 }

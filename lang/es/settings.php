@@ -45,7 +45,7 @@ return [
         'materials' => 'Materiales y servicios',
         'suppliers' => 'Proveedores',
         'quotations' => 'Cotizaciones',
-        'budgets' => 'Presupuestos',
+        'expenses' => 'Gastos',
         'reports' => 'Informes',
         'settings' => 'Configuración',
     ],

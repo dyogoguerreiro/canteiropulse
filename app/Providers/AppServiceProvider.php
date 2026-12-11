@@ -55,13 +55,12 @@ class AppServiceProvider extends ServiceProvider
             'activity_update' => Models\ActivityUpdate::class,
             'issue' => Models\Issue::class,
             'attachment' => Models\Attachment::class,
-            // Fase 4: catálogo, fornecedores, cotações e orçamentos
+            // Fase 4: catálogo, fornecedores, cotações e despesas
             'material' => Models\Material::class,
             'service' => Models\Service::class,
             'supplier' => Models\Supplier::class,
             'quotation' => Models\Quotation::class,
             'supplier_proposal' => Models\SupplierProposal::class,
-            'budget' => Models\Budget::class,
             'expense' => Models\Expense::class,
         ]);
         Paginator::useBootstrapFive();

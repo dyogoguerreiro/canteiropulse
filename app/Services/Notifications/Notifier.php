@@ -3,7 +3,6 @@
 namespace App\Services\Notifications;
 
 use App\Models\Activity;
-use App\Models\Budget;
 use App\Models\Issue;
 use App\Models\User;
 use App\Notifications\WorkNotification;
@@ -45,13 +44,6 @@ class Notifier
         ], route('issues.show', $issue, false));
     }
 
-    /** Versão de orçamento aprovada: avisa quem criou o orçamento (RN-047). */
-    public function budgetApproved(Budget $budget, ?User $actor): void
-    {
-        $this->send($budget->organization_id, $budget->created_by, $actor, 'budget_approved', [
-            'code' => $budget->code, 'version' => $budget->version, 'project' => $budget->project->code,
-        ], route('budgets.show', $budget, false));
-    }
 
     /**
      * RF-144: atividade atrasada. Roda uma vez por dia (routes/console.php) e avisa o responsável

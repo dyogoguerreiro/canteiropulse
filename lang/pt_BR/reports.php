@@ -12,7 +12,7 @@ return [
         'issues' => 'Pendências',
         'quotations' => 'Cotações',
         'suppliers' => 'Comparação de fornecedores',
-        'budgets' => 'Orçamentos',
+        'expenses' => 'Despesas',
     ],
     'fields' => [
         'type' => 'tipo de relatório',
@@ -26,7 +26,7 @@ return [
         'issues' => 'Período pela data de registro da pendência.',
         'quotations' => 'Período pela data da cotação.',
         'suppliers' => 'Propostas vigentes das cotações do período (pela data da cotação).',
-        'budgets' => 'Período pela data de criação da versão.',
+        'expenses' => 'Período pela data da despesa.',
     ],
     'summary' => [
         'count' => 'Registros',
@@ -36,7 +36,7 @@ return [
         'chosen_total' => 'Total das propostas escolhidas',
         'suppliers' => 'Fornecedores',
         'proposals' => 'Propostas',
-        'approved_total' => 'Total das versões aprovadas',
+        'expenses_total' => 'Total das despesas',
     ],
     'columns' => [
         'code' => 'Código',
@@ -65,8 +65,8 @@ return [
         'average' => 'Total médio da proposta',
         'selected_total' => 'Total escolhido',
         'delivery' => 'Prazo médio (dias)',
-        'direct_cost' => 'Custo direto',
-        'bdi' => 'BDI',
+        'cost_type' => 'Tipo de custo',
+        'amount' => 'Valor',
     ],
     'late' => 'atrasada',
     'empty_title' => 'Nenhum registro para estes filtros',

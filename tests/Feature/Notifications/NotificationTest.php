@@ -6,7 +6,6 @@ use App\Models\Activity;
 use App\Models\Issue;
 use App\Notifications\WorkNotification;
 use App\Services\Activities\ActivityService;
-use App\Services\Budgets\BudgetService;
 use App\Services\Issues\IssueService;
 
 // Área de notificações (ERS 10.1): avisos automáticos por empresa
@@ -36,17 +35,6 @@ test('NOT-02 resolver uma pendência avisa quem a registrou', function () {
     app(IssueService::class)->changeStatus($issue, IssueStatus::Resolved, $admin, resolution: 'Trinca tratada com tela');
 
     expect($reporter->notifications()->sole()->data['key'])->toBe('issue_resolved');
-});
-
-test('NOT-03 aprovar o orçamento avisa quem o criou', function () {
-    [$organization, $estimator] = organizationWithUser(OrganizationRole::Estimator);
-    $manager = memberOf($organization, OrganizationRole::Manager);
-    $budget = budgetWithItem($organization, $estimator);
-
-    actingIn($organization, $manager);
-    app(BudgetService::class)->approve($budget, $manager);
-
-    expect($estimator->notifications()->sole()->data['params']['code'])->toBe($budget->code);
 });
 
 test('NOT-04 quem saiu da empresa não recebe aviso', function () {

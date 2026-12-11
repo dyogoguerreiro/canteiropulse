@@ -7,7 +7,7 @@ use App\Models\Quotation;
 use App\Models\User;
 
 /**
- * Cotações (Quadro 3: E admin, gerente e orçamentista; C técnico). Vê a cotação quem vê a obra.
+ * Cotações (Quadro 3: E admin, gerente e comprador; C técnico). Vê a cotação quem vê a obra.
  * A escolha da proposta (RN-036) exige "quotations.manage".
  */
 class QuotationPolicy

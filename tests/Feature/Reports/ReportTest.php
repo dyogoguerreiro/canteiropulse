@@ -49,11 +49,11 @@ test('CA-044 o relatório exportado é um PDF legível com os mesmos filtros', f
 test('RF-127 a RF-132 os seis relatórios abrem e exportam para quem tem permissão', function (string $type) {
     [$organization, $user] = organizationWithUser();
     quotationWithProposals($organization, $user, ['Alfa' => ['35.00'], 'Beta' => ['30.00']]);
-    budgetWithItem($organization, $user);
+    expenseFor($organization, $user);
 
     $this->actingAs($user)->get(route('reports.index', ['type' => $type]))->assertOk();
     $this->get(route('reports.pdf', ['type' => $type]))->assertOk()->assertHeader('content-type', 'application/pdf');
-})->with(['projects', 'activities', 'issues', 'quotations', 'suppliers', 'budgets']);
+})->with(['projects', 'activities', 'issues', 'quotations', 'suppliers', 'expenses']);
 
 test('RF-131 a comparação de fornecedores soma as propostas de cada fornecedor', function () {
     [$organization, $user] = organizationWithUser();
@@ -88,21 +88,15 @@ test('RN-003 colaborador sem permissão de relatórios recebe 403', function () 
     $this->get(route('reports.pdf'))->assertForbidden();
 });
 
-test('RF-132 o orçamento sai em PDF com etapas, itens e totais', function () {
-    [$organization, $user] = organizationWithUser(OrganizationRole::Estimator);
-    $budget = budgetWithItem($organization, $user, '50', '20.00', '20');
+test('RF-111 o relatório de despesas soma só as despesas da empresa atual', function () {
+    [$organization, $user] = organizationWithUser();
+    [$other, $otherUser] = organizationWithUser();
+    expenseFor($organization, $user, '1000.00');
+    expenseFor($organization, $user, '250.50');
+    expenseFor($other, $otherUser, '9999.00');
 
-    $response = $this->actingAs($user)->get(route('budgets.pdf', $budget))->assertOk();
+    $report = $this->actingAs($user)->get(route('reports.index', ['type' => 'expenses']))->viewData('report');
 
-    expect($response->headers->get('content-type'))->toContain('application/pdf')
-        ->and(substr($response->getContent(), 0, 4))->toBe('%PDF')
-        ->and($response->headers->get('content-disposition'))->toContain($budget->code.'-v1.pdf');
-});
-
-test('RN-001 PDF do orçamento de outra empresa não é encontrado', function () {
-    [$organization, $user] = organizationWithUser(OrganizationRole::Estimator);
-    [$other, $otherUser] = organizationWithUser(OrganizationRole::Estimator);
-    $foreign = budgetWithItem($other, $otherUser);
-
-    $this->actingAs($user)->get(route('budgets.pdf', $foreign))->assertNotFound();
+    expect($report['rows'])->toHaveCount(2)
+        ->and($report['summary'][1][1])->toContain('1.250,50');
 });

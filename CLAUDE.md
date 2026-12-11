@@ -75,7 +75,7 @@ Todas as skills citadas no prompt estão disponíveis (conferido em 09/12/2026).
 | Etapa | Situação |
 | --- | --- |
 | 0 — Cópia e nome novo | Concluída em 11/12/2026: pasta, nome, banco, Git novos; 227 testes verdes |
-| 0b — Retirar orçamento | Não iniciada |
+| 0b — Retirar orçamento | Concluída em 11/12/2026: sem módulo de orçamento; aba da obra "Custos" (cotado × realizado + despesas); permissão `expenses.*`; relatório de despesas no lugar do de orçamentos; papel `estimator` exibido como "Comprador". 215 testes, 769 asserções; navegadores sem problemas |
 | 1 — EAP, cronograma, dependências, Gantt | Não iniciada |
 | 2 — Linha de base, físico-financeiro, curva S | Não iniciada |
 | 3 — Medições e boletim PDF | Não iniciada |
@@ -121,6 +121,7 @@ Todas as skills citadas no prompt estão disponíveis (conferido em 09/12/2026).
 - `composer` não está no PATH do Bash: rodar `composer audit` pelo PowerShell.
 
 ## Mudanças no dicionário de dados (Apêndice E)
+- 11/12/2026 (etapa 0b): retiradas as tabelas `budgets`, `budget_stages`, `budget_items` e a coluna `expenses.budget_item_id`. A migration `..._create_budgets_tables.php` virou `..._create_expenses_table.php` (projeto ainda sem banco publicado).
 - `users.locale` varchar(10) NULL: idioma preferido (RF-145).
 - `audit_logs.organization_id` passa a aceitar NULL (falha de login acontece antes de haver empresa) e ganha `user_agent` varchar(255).
 - `organization_users` ganha `created_at`/`updated_at`.

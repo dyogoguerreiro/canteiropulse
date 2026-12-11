@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Budgets;
+namespace App\Services\Costs;
 
 use App\Models\Expense;
 use App\Models\Project;

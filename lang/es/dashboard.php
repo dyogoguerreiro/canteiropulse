@@ -15,7 +15,6 @@ return [
         'issues_open' => 'Pendientes abiertos',
         'quotations_open' => 'Cotizaciones en curso',
         'progress_updates' => 'Avances en la semana',
-        'budgets_total' => 'Presupuestos',
     ],
     'empty_title' => 'Tu primera obra aparecerá aquí',
     'empty_text' => 'Cuando registres obras, este panel mostrará el avance, los plazos, los pendientes y los costos de cada una.',
@@ -31,7 +30,7 @@ return [
     'steps' => [
         'account' => ['title' => 'Crear tu cuenta', 'text' => 'Cuenta creada y correo confirmado.'],
         'company' => ['title' => 'Completar los datos de la empresa', 'text' => 'Documento fiscal y dirección, usados en los informes.'],
-        'team' => ['title' => 'Invitar a tu equipo', 'text' => 'Gerentes, responsables técnicos, presupuestistas y colaboradores.'],
+        'team' => ['title' => 'Invitar a tu equipo', 'text' => 'Gerentes, responsables técnicos, compradores y colaboradores.'],
         'project' => [
             'title' => 'Registrar la primera obra',
             'text' => 'Con actividades, equipo y pendientes.',

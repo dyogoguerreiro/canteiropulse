@@ -45,7 +45,7 @@ return [
         'materials' => 'Materials and services',
         'suppliers' => 'Suppliers',
         'quotations' => 'Quotations',
-        'budgets' => 'Budgets',
+        'expenses' => 'Expenses',
         'reports' => 'Reports',
         'settings' => 'Settings',
     ],

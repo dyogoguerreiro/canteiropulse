@@ -2,7 +2,7 @@
 
 return [
     'tagline' => 'Gestión de obras y servicios',
-    'meta_description' => 'CanteiroPulse: gestión de obras, actividades, pendientes, cotizaciones y presupuestos de construcción.',
+    'meta_description' => 'CanteiroPulse: gestión de obras, actividades, pendientes, cronograma, cotizaciones y gastos de construcción.',
     'skip_to_content' => 'Saltar al contenido',
     'main_menu' => 'Menú principal',
     'toggle_menu' => 'Mostrar u ocultar el menú',
@@ -48,7 +48,6 @@ return [
         'catalog' => 'Materiales y servicios',
         'suppliers' => 'Proveedores',
         'quotations' => 'Cotizaciones',
-        'budgets' => 'Presupuestos',
         'reports' => 'Informes',
         'users' => 'Usuarios y equipo',
         'settings' => 'Configuración',

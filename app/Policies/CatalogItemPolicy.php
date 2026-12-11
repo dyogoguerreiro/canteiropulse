@@ -6,7 +6,7 @@ use App\Models\CatalogItem;
 use App\Models\User;
 
 /**
- * Catálogo de materiais e serviços (Quadro 3: E admin, gerente e orçamentista; C técnico).
+ * Catálogo de materiais e serviços (Quadro 3: E admin, gerente e comprador; C técnico).
  * A empresa já foi conferida pelo filtro global: item de outra empresa nem é encontrado (CA-024).
  */
 class CatalogItemPolicy

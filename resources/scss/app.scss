@@ -467,10 +467,7 @@ $oc-sidebar-collapsed: 5rem;
     tfoot th, tfoot td { border-top: 1px solid var(--oc-border); }
 }
 
-// Linha de etapa no orçamento
-.oc-stage-row th { background: var(--oc-surface-2); }
-
-// Diferenças: acima do previsto em vermelho, abaixo em verde (sempre com o sinal)
+// Diferenças: acima do cotado em vermelho, abaixo em verde (sempre com o sinal)
 .oc-diff-up { color: var(--oc-danger-text); }
 .oc-diff-down { color: var(--oc-success-text); }
 
