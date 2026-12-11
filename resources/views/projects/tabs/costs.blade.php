@@ -106,6 +106,9 @@
                         <div class="col-md-3"><x-form.input name="expense_date" type="date" :label="__('costs.fields.expense_date')" :value="now()->format('Y-m-d')" required /></div>
                         <div class="col-md-3"><x-form.input name="document_number" :label="__('costs.fields.document_number')" maxlength="60" /></div>
                         <div class="col-md-3"><x-form.select name="supplier_id" id="expense_supplier" :label="__('costs.fields.supplier_id')" :placeholder="__('app.none')" :options="$expenseSuppliers->mapWithKeys(fn ($s) => [$s->id => $s->displayName()])" /></div>
+                        @if ($expenseInputs !== [])
+                            <div class="col-12"><x-form.select name="budget_input_key" id="expense_input" :label="__('costs.fields.budget_input_key')" :placeholder="__('app.none')" :options="$expenseInputs" /></div>
+                        @endif
                         <div class="col-md-3">
                             <label for="receipt" class="form-label fw-medium">{{ Str::ucfirst(__('costs.fields.receipt')) }}</label>
                             <input type="file" id="receipt" name="receipt" accept=".jpg,.jpeg,.png,.webp,.pdf" @class(['form-control', 'is-invalid' => $errors->has('receipt')])>

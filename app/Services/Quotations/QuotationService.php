@@ -24,6 +24,7 @@ class QuotationService
         private readonly ProposalCalculator $calculator,
         private readonly CodeGenerator $codes,
         private readonly AuditLogger $audit,
+        private readonly \App\Services\Budgets\InputCatalog $inputCatalog,
     ) {}
 
     /** CA-025: a cotação nasce "em elaboração", ligada a uma obra (RN-027). */
@@ -38,6 +39,37 @@ class QuotationService
                 'created_by' => $user->id,
             ])->save();
             $this->audit->log('quotation.created', $quotation, new: $quotation->only(['code', 'project_id']), userId: $user->id);
+
+            return $quotation;
+        });
+    }
+
+    /**
+     * Etapa 3: cotação gerada a partir da lista de insumos do orçamento importado.
+     * Cada insumo vira um item (achado ou criado no catálogo) com a chave do insumo, para o
+     * previsto × cotado × realizado. Quantidade = a do orçamento (o comprador ajusta antes de enviar).
+     *
+     * @param  list<array>  $rows  linhas de BudgetInputs::forBudget()
+     */
+    public function createFromInputs(Project $project, array $rows, array $data, User $user): Quotation
+    {
+        $this->ensure($rows !== [], 'quotations.needs_items');
+
+        return DB::transaction(function () use ($project, $rows, $data, $user) {
+            $quotation = $this->create($project, $data, $user);
+            $position = 0;
+            foreach ($rows as $row) {
+                $item = $this->inputCatalog->itemFor($row);
+                $quantity = bcround($row['quantity'], 4);
+                if (bccomp($quantity, '0', 4) <= 0
+                    || $quotation->items()->where('itemable_type', $item->kind())->where('itemable_id', $item->id)->exists()) {
+                    continue;
+                }
+                $quotation->items()->create([
+                    'itemable_type' => $item->kind(), 'itemable_id' => $item->id, 'description' => $item->description,
+                    'unit_id' => $item->unit_id, 'quantity' => $quantity, 'position' => ++$position, 'budget_input_key' => $row['key'],
+                ]);
+            }
 
             return $quotation;
         });

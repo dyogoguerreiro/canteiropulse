@@ -11,6 +11,8 @@ use Tests\TestCase;
 | Testes funcionais (Feature): banco PostgreSQL de testes, zerado a cada teste.
 | Testes unitários (Unit): sem banco, mas com o Laravel carregado (tradução, configuração).
 */
+require_once __DIR__.'/Helpers/budgets.php';
+
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
 pest()->extend(TestCase::class)->in('Unit');
 

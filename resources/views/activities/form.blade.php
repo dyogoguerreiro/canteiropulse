@@ -21,6 +21,34 @@
                         <x-form.textarea name="notes" :label="__('activities.fields.notes')" :value="$activity->notes" rows="2" maxlength="5000" />
                     </div>
                 </div>
+                {{-- Etapa 4: dados do cronograma --}}
+                <div class="card">
+                    <div class="card-body p-4">
+                        <h2 class="h6 mb-3">{{ __('schedule.form_title') }}</h2>
+                        <div class="row">
+                            <div class="col-sm-4"><x-form.input name="wbs" :label="__('schedule.fields.wbs')" :value="$activity->wbs" maxlength="30" /></div>
+                            <div class="col-sm-4"><x-form.input name="duration_days" type="number" min="1" max="3650" :label="__('schedule.fields.duration_days')" :value="$activity->duration_days" :help="__('schedule.duration_help')" /></div>
+                            <div class="col-sm-4"><x-form.input name="planned_value" inputmode="decimal" :label="__('schedule.fields.planned_value')" :value="$activity->planned_value !== null ? App\Support\Format::number($activity->planned_value, 2) : null" /></div>
+                        </div>
+                        @if ($candidates->isNotEmpty())
+                            <input type="hidden" name="predecessors" value="">
+                            <div class="row">
+                                <div class="col-sm-8 mb-3">
+                                    <label for="predecessors" class="form-label fw-medium">{{ Str::ucfirst(__('schedule.fields.predecessors')) }}</label>
+                                    @php $selected = collect(old('predecessors', $activity->exists ? $activity->predecessors->pluck('id')->all() : []))->map(fn ($v) => (int) $v)->all(); @endphp
+                                    <select name="predecessors[]" id="predecessors" multiple size="5" @class(['form-select', 'is-invalid' => $errors->has('predecessors*')]) aria-describedby="predecessors-help">
+                                        @foreach ($candidates as $c)
+                                            <option value="{{ $c->id }}" @selected(in_array($c->id, $selected, true))>{{ trim($c->wbs.' '.Str::limit($c->name, 80)) }}</option>
+                                        @endforeach
+                                    </select>
+                                    @foreach ($errors->get('predecessors*') as $messages)<div class="invalid-feedback d-block">{{ implode(' ', (array) $messages) }}</div>@endforeach
+                                    <div id="predecessors-help" class="form-text">{{ __('schedule.predecessors_help') }}</div>
+                                </div>
+                                <div class="col-sm-4"><x-form.input name="lag_days" type="number" min="-365" max="365" :label="__('schedule.fields.lag_days')" :value="$activity->exists ? ($activity->predecessors->first()?->pivot?->lag_days ?? 0) : 0" /></div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
             </div>
             <div class="col-xl-4">
                 <div class="card">

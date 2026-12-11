@@ -9,6 +9,7 @@ return [
         'expense_date' => 'date',
         'document_number' => 'invoice or receipt',
         'supplier_id' => 'supplier',
+        'budget_input_key' => 'budget input',
         'receipt' => 'receipt',
     ],
     'comparison_title' => 'Quoted × actual',

@@ -19,10 +19,10 @@ use Illuminate\View\View;
 /** Obras: listagem, cadastro, edição, página com abas e arquivamento (RF-019 a RF-032, UC-005 a UC-008). */
 class ProjectController extends Controller
 {
-    public const TABS = ['overview', 'activities', 'issues', 'team', 'files', 'materials', 'quotations', 'budget', 'costs'];
+    public const TABS = ['overview', 'activities', 'issues', 'team', 'files', 'materials', 'quotations', 'schedule', 'measurements', 'budget', 'costs'];
 
     /** Abas da Fase 4 e a permissão que cada uma exige. */
-    private const TAB_PERMISSIONS = ['materials' => 'quotations.view', 'quotations' => 'quotations.view', 'budget' => 'budgets.view', 'costs' => 'expenses.view'];
+    private const TAB_PERMISSIONS = ['materials' => 'quotations.view', 'quotations' => 'quotations.view', 'budget' => 'budgets.view', 'costs' => 'expenses.view', 'measurements' => 'measurements.view'];
 
     private const SORTS = ['name', 'code', 'start_date', 'expected_end_date', 'created_at'];
 
@@ -118,12 +118,22 @@ class ProjectController extends Controller
                 'budget' => $budget = $project->activeBudget()->with(['importer:id,name', 'items.composition.inputs'])->first(),
                 // Etapa 2: insumos da obra (quantidade do serviço × coeficiente), base da cotação
                 'budgetView' => $view = $request->query('view') === 'inputs' ? 'inputs' : 'structure',
-                'inputs' => $budget && $view === 'inputs' ? app(\App\Services\Budgets\BudgetInputs::class)->forBudget($budget) : null,
+                'inputs' => $budget && $view === 'inputs' ? app(\App\Services\Budgets\InputTracking::class)->forBudget($budget) : null,
+            ],
+            // Etapa 4: cronograma (Gantt). Etapa 5: linha de base e físico-financeiro
+            'schedule' => $data += app(\App\Services\Schedule\ScheduleView::class)->forProject($project, $user, $request->query('view')),
+            'measurements' => $data += [
+                'measurements' => $measurements = $project->measurements()->get(),
+                'nextPeriod' => ($last = $measurements->first())
+                    ? ['start' => $last->period_end->addDay()->toDateString(), 'end' => $last->period_end->addDay()->endOfMonth()->toDateString()]
+                    : ['start' => ($project->start_date ?? today())->toDateString(), 'end' => ($project->start_date ?? today())->endOfMonth()->toDateString()],
             ],
             'costs' => $data += [
                 'costs' => $comparison->forProject($project),
                 'expenses' => $project->expenses()->with(['supplier:id,name,trade_name', 'attachments'])->latest('expense_date')->latest('id')->get(),
                 'expenseSuppliers' => $user->can('expenses.manage') ? Supplier::active()->orderBy('name')->get(['id', 'name', 'trade_name']) : collect(),
+                // Etapa 3: a despesa pode apontar o insumo do orçamento (realizado por insumo)
+                'expenseInputs' => $user->can('expenses.manage') ? \App\Services\Budgets\BudgetInputs::optionsFor($project) : [],
             ],
         };
 

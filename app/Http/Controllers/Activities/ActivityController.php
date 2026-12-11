@@ -56,7 +56,8 @@ class ActivityController extends Controller
         $this->authorize('view', $project);
         $this->authorize('create', [Activity::class, $project]);
 
-        return view('activities.form', ['project' => $project, 'activity' => new Activity, 'users' => $this->teamOf($project)]);
+        return view('activities.form', ['project' => $project, 'activity' => new Activity, 'users' => $this->teamOf($project),
+            'candidates' => $project->activities()->orderBy('position')->orderBy('id')->get(['id', 'wbs', 'name'])]);
     }
 
     public function store(ActivityRequest $request, Project $project): RedirectResponse
@@ -79,7 +80,10 @@ class ActivityController extends Controller
     {
         $this->authorize('update', $activity);
 
-        return view('activities.form', ['project' => $activity->project, 'activity' => $activity, 'users' => $this->teamOf($activity->project)]);
+        $activity->load('predecessors:id');
+
+        return view('activities.form', ['project' => $activity->project, 'activity' => $activity, 'users' => $this->teamOf($activity->project),
+            'candidates' => $activity->project->activities()->whereKeyNot($activity->id)->orderBy('position')->orderBy('id')->get(['id', 'wbs', 'name'])]);
     }
 
     public function update(ActivityRequest $request, Activity $activity): RedirectResponse

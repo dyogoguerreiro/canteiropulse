@@ -15,7 +15,7 @@ class QuotationItem extends Model
 {
     use BelongsToOrganization;
 
-    protected $fillable = ['itemable_type', 'itemable_id', 'description', 'unit_id', 'quantity', 'position'];
+    protected $fillable = ['itemable_type', 'itemable_id', 'description', 'unit_id', 'quantity', 'position', 'budget_input_key'];
 
     protected function casts(): array
     {

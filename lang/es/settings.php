@@ -47,6 +47,8 @@ return [
         'quotations' => 'Cotizaciones',
         'expenses' => 'Gastos',
         'budgets' => 'Presupuesto importado',
+        'measurements' => 'Mediciones',
+        'daily_logs' => 'Diario de obra',
         'reports' => 'Informes',
         'settings' => 'Configuración',
     ],

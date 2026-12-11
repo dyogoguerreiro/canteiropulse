@@ -13,7 +13,7 @@ class Expense extends Model
 {
     use BelongsToOrganization;
 
-    protected $fillable = ['supplier_id', 'cost_type', 'description', 'amount', 'expense_date', 'document_number'];
+    protected $fillable = ['supplier_id', 'cost_type', 'description', 'amount', 'expense_date', 'document_number', 'budget_input_key'];
 
     protected function casts(): array
     {

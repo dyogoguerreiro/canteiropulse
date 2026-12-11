@@ -64,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
             'expense' => Models\Expense::class,
             // CanteiroPulse: orçamento importado
             'budget' => Models\Budget::class,
+            'schedule_baseline' => Models\ScheduleBaseline::class,
+            'measurement' => Models\Measurement::class,
+            'daily_log' => Models\DailyLog::class,
         ]);
         Paginator::useBootstrapFive();
 

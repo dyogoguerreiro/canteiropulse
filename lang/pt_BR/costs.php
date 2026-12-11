@@ -9,6 +9,7 @@ return [
         'expense_date' => 'data',
         'document_number' => 'nota fiscal ou recibo',
         'supplier_id' => 'fornecedor',
+        'budget_input_key' => 'insumo do orçamento',
         'receipt' => 'comprovante',
     ],
     'comparison_title' => 'Cotado × realizado',

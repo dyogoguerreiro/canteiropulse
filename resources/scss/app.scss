@@ -482,3 +482,27 @@ $oc-sidebar-collapsed: 5rem;
 
 // Notificação não lida: fundo levemente destacado
 .oc-notification--unread { background-color: rgba(79, 124, 255, 0.08); }
+
+// Cronograma (etapa 4): Gantt em SVG desenhado no servidor; cores por classe (CSP sem style=)
+.oc-gantt__cell { padding-top: .25rem !important; padding-bottom: .25rem !important; }
+.oc-gantt__grid { stroke: var(--oc-border); stroke-width: 1; }
+.oc-gantt__label { fill: var(--bs-secondary-color); font-size: 11px; }
+.oc-gantt__bar { fill: rgba(79, 124, 255, .45); }
+.oc-gantt__done { fill: #22c55e; }
+.oc-gantt__late { fill: rgba(239, 68, 68, .55); }
+.oc-gantt__base { fill: var(--bs-secondary-color); opacity: .7; }
+.oc-gantt__today { stroke: #f59e0b; stroke-width: 2; }
+.oc-gantt-legend { display: flex; flex-wrap: wrap; gap: 1rem; color: var(--bs-secondary-color); }
+// Curva S (etapa 5)
+.oc-curve { width: 100%; height: auto; max-height: 22rem; }
+.oc-curve__axis { stroke: var(--oc-border); stroke-width: 1; }
+.oc-curve__label { fill: var(--bs-secondary-color); font-size: 11px; }
+.oc-curve__line { fill: none; stroke-width: 2.5; }
+.oc-curve__line--baseline { stroke: var(--bs-secondary-color); stroke-dasharray: 6 4; }
+.oc-curve__line--planned { stroke: #4f7cff; }
+.oc-curve__line--done { stroke: #22c55e; }
+.oc-curve__line--measured { stroke: #f59e0b; }
+.oc-curve__dot--done { fill: #22c55e; }
+.oc-curve__dot--measured { fill: #f59e0b; }
+// Medição (etapa 6): campo de % estreito
+.oc-input-pct { width: 6.5rem; margin-left: auto; }

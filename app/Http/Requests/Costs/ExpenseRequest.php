@@ -30,6 +30,8 @@ class ExpenseRequest extends FormRequest
             'expense_date' => ['required', 'date', 'before_or_equal:today'],
             'document_number' => ['nullable', 'string', 'max:60'],
             'supplier_id' => ['nullable', 'integer', $this->existsInOrganization('suppliers')],
+            // Etapa 3: insumo do orçamento ativo da obra (opcional)
+            'budget_input_key' => ['nullable', 'string', Rule::in(array_keys(\App\Services\Budgets\BudgetInputs::optionsFor($project)))],
             'receipt' => ['nullable', ...AttachmentService::RULES],
         ];
     }

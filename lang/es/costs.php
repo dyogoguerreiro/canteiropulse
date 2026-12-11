@@ -9,6 +9,7 @@ return [
         'expense_date' => 'fecha',
         'document_number' => 'factura o recibo',
         'supplier_id' => 'proveedor',
+        'budget_input_key' => 'insumo del presupuesto',
         'receipt' => 'comprobante',
     ],
     'comparison_title' => 'Cotizado × realizado',

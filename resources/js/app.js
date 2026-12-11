@@ -81,4 +81,18 @@ document.addEventListener('DOMContentLoaded', () => {
         kind?.addEventListener('change', sync);
         if (kind) sync();
     });
+
+    // Lista de insumos: a caixa do grupo marca/desmarca todos os insumos daquele tipo
+    document.querySelectorAll('[data-oc-check-group]').forEach((master) => {
+        master.addEventListener('change', () => {
+            document.querySelectorAll(`[data-oc-group="${master.dataset.ocCheckGroup}"]`).forEach((box) => { box.checked = master.checked; });
+        });
+    });
+
+    // Botão que pede confirmação só para ele (ex.: aprovar a medição; "salvar" não pergunta)
+    document.querySelectorAll('[data-oc-confirm-button]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+            if (!window.confirm(button.dataset.ocConfirmButton)) event.preventDefault();
+        });
+    });
 });

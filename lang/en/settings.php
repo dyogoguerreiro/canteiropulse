@@ -47,6 +47,8 @@ return [
         'quotations' => 'Quotations',
         'expenses' => 'Expenses',
         'budgets' => 'Imported budget',
+        'measurements' => 'Measurements',
+        'daily_logs' => 'Daily log',
         'reports' => 'Reports',
         'settings' => 'Settings',
     ],

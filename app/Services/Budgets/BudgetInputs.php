@@ -33,7 +33,7 @@ class BudgetInputs
         $directBudget = '0';
 
         foreach ($budget->items as $service) {
-            if (! $service->isService() || $service->quantity === null || $this->isPercent($service->unit)) {
+            if (! $service->isService() || $service->quantity === null || self::isPercent($service->unit)) {
                 continue;
             }
             $directBudget = bcadd($directBudget, Decimal::mul($service->quantity, $service->unit_cost ?? '0'), 6);
@@ -51,7 +51,7 @@ class BudgetInputs
             }
             foreach ($composition->inputs as $input) {
                 if ($input->coefficient !== null) {
-                    $this->add($inputs, $this->type($input->category), $input->category, $input->source, $input->code,
+                    $this->add($inputs, self::type($input->category), $input->category, $input->source, $input->code,
                         $input->description, $input->unit, $input->unit_price, Decimal::mul($service->quantity, $input->coefficient), $service);
                 }
             }
@@ -80,13 +80,22 @@ class BudgetInputs
         ];
     }
 
+    /** @return array<string, string> chave do insumo => "CÓDIGO – descrição (un)", do orçamento ativo da obra */
+    public static function optionsFor(\App\Models\Project $project): array
+    {
+        $budget = $project->activeBudget()->first();
+
+        return $budget === null ? [] : collect(app(self::class)->forBudget($budget)['inputs'])
+            ->mapWithKeys(fn ($r) => [$r['key'] => trim(($r['code'] ?? '').' – '.$r['description'].' ('.$r['unit'].')', ' –')])->all();
+    }
+
     /** Soma a quantidade na linha do insumo (mesma fonte, código e unidade) e guarda de qual serviço veio. */
     private function add(array &$inputs, string $type, ?string $category, ?string $source, ?string $code, string $description,
         ?string $unit, ?string $price, string $quantity, BudgetItem $service, bool $whole = false): void
     {
         $key = Cell::norm($source).'|'.Cell::norm($code).'|'.Cell::norm($unit).($whole ? '|serviço' : '');
         $inputs[$key] ??= [
-            'type' => $type, 'category' => $category, 'source' => $source, 'code' => $code, 'description' => $description,
+            'key' => $key, 'type' => $type, 'category' => $category, 'source' => $source, 'code' => $code, 'description' => $description,
             'unit' => $unit, 'unit_price' => $price, 'quantity' => '0', 'whole_service' => $whole, 'services' => [],
         ];
         $inputs[$key]['quantity'] = bcadd($inputs[$key]['quantity'], $quantity, 6);
@@ -94,7 +103,7 @@ class BudgetInputs
     }
 
     /** A composição fecha quando a soma de coeficiente × preço dá o VALOR dela (tolerância de 1% ou R$ 0,05). */
-    private function closes(\App\Models\BudgetComposition $composition): bool
+    public function closes(\App\Models\BudgetComposition $composition): bool
     {
         if ($composition->unit_cost === null) {
             return true;
@@ -110,7 +119,7 @@ class BudgetInputs
     }
 
     /** Categoria da composição ("Material", "Mão de Obra", "Equipamento"...) => tipo usado na cotação. */
-    private function type(?string $category): string
+    public static function type(?string $category): string
     {
         $c = Cell::norm($category);
 
@@ -123,7 +132,7 @@ class BudgetInputs
         };
     }
 
-    private function isPercent(?string $unit): bool
+    public static function isPercent(?string $unit): bool
     {
         return trim((string) $unit) === '%';
     }

@@ -6,6 +6,10 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Budgets\BudgetImportController;
+use App\Http\Controllers\Budgets\BudgetInputQuotationController;
+use App\Http\Controllers\Schedule\ScheduleController;
+use App\Http\Controllers\Schedule\BaselineController;
+use App\Http\Controllers\Measurements\MeasurementController;
 use App\Http\Controllers\Costs\ExpenseController;
 use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Catalog\CatalogSetupController;
@@ -165,6 +169,18 @@ Route::middleware(['auth', 'auth.session', 'verified'])->group(function () {
         Route::post('/{token}', [BudgetImportController::class, 'confirm'])->middleware('throttle:10,1')->name('confirm');
     });
 
+    Route::post('/projects/{project}/budget/inputs/quotation', BudgetInputQuotationController::class)
+        ->middleware('throttle:20,1')->name('budgets.inputs.quotation');
+    // Cronograma (etapa 4)
+    Route::post('/projects/{project}/schedule/build', [ScheduleController::class, 'build'])->middleware('throttle:10,1')->name('schedule.build');
+    Route::post('/projects/{project}/schedule/recalculate', [ScheduleController::class, 'recalculate'])->middleware('throttle:30,1')->name('schedule.recalculate');
+    // Linha de base (etapa 5) e medições (etapa 6)
+    Route::post('/projects/{project}/schedule/baselines', BaselineController::class)->middleware('throttle:10,1')->name('schedule.baselines.store');
+    Route::post('/projects/{project}/measurements', [MeasurementController::class, 'store'])->middleware('throttle:10,1')->name('measurements.store');
+    Route::get('/measurements/{measurement}', [MeasurementController::class, 'show'])->name('measurements.show');
+    Route::put('/measurements/{measurement}', [MeasurementController::class, 'update'])->name('measurements.update');
+    Route::delete('/measurements/{measurement}', [MeasurementController::class, 'destroy'])->name('measurements.destroy');
+    Route::get('/measurements/{measurement}/pdf', [MeasurementController::class, 'pdf'])->middleware('throttle:20,1')->name('measurements.pdf');
     Route::post('/projects/{project}/expenses', [ExpenseController::class, 'store'])->middleware('throttle:30,1')->name('expenses.store');
     Route::delete('/projects/{project}/expenses/{expense}', [ExpenseController::class, 'destroy'])->scopeBindings()->name('expenses.destroy');
 

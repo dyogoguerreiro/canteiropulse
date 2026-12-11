@@ -119,4 +119,19 @@ class Project extends Model
     {
         return (float) $this->activities()->where('status', '!=', 'cancelled')->avg('progress');
     }
+
+    public function baselines(): HasMany
+    {
+        return $this->hasMany(ScheduleBaseline::class)->orderByDesc('number');
+    }
+
+    public function measurements(): HasMany
+    {
+        return $this->hasMany(Measurement::class)->orderByDesc('number');
+    }
+
+    public function dailyLogs(): HasMany
+    {
+        return $this->hasMany(DailyLog::class)->orderByDesc('log_date');
+    }
 }

@@ -45,6 +45,8 @@ return [
     ],
     'tabs_label' => 'Secciones de la obra',
     'tabs' => [
+        'measurements' => 'Mediciones',
+        'schedule' => 'Cronograma',
         'overview' => 'Resumen',
         'activities' => 'Actividades',
         'issues' => 'Pendientes',

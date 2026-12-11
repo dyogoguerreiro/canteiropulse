@@ -24,9 +24,14 @@ class ActivityService
     public function create(Project $project, array $data, User $user): Activity
     {
         return DB::transaction(function () use ($project, $data, $user) {
+            [$data, $predecessors] = self::splitSchedule($data);
             $activity = new Activity(self::normalize($data));
             $activity->project()->associate($project);
+            $activity->position ??= (int) $project->activities()->max('position') + 1;
             $activity->save();
+            if ($predecessors !== null) {
+                app(\App\Services\Schedule\Scheduler::class)->setPredecessors($activity, $predecessors);
+            }
 
             $this->audit->log('activity.created', $activity, new: $activity->only(['name', 'status', 'progress']));
             $this->notifier->activityAssigned($activity, null, $user);
@@ -41,6 +46,10 @@ class ActivityService
         return DB::transaction(function () use ($activity, $data, $user) {
             $before = ['progress' => $activity->progress, 'status' => $activity->status];
             $previousResponsible = $activity->responsible_id;
+            [$data, $predecessors] = self::splitSchedule($data);
+            if ($predecessors !== null) {
+                app(\App\Services\Schedule\Scheduler::class)->setPredecessors($activity, $predecessors);
+            }
 
             $activity->fill(self::normalize($data, $activity));
             $changes = $activity->getDirty();
@@ -95,6 +104,26 @@ class ActivityService
         }
 
         return [...$data, 'status' => $status->value, 'progress' => $progress];
+    }
+
+    /**
+     * Etapa 4: separa as predecessoras (id => folga) do resto dos dados e completa o término pela duração.
+     *
+     * @return array{0: array, 1: ?array<int, int>}
+     */
+    private static function splitSchedule(array $data): array
+    {
+        $predecessors = null;
+        if (array_key_exists('predecessors', $data)) {
+            $lag = (int) ($data['lag_days'] ?? 0);
+            $predecessors = collect($data['predecessors'] ?? [])->mapWithKeys(fn ($id) => [(int) $id => $lag])->all();
+        }
+        unset($data['predecessors'], $data['lag_days']);
+        if (! empty($data['start_date']) && empty($data['due_date']) && ! empty($data['duration_days'])) {
+            $data['due_date'] = \Carbon\CarbonImmutable::parse($data['start_date'])->addDays((int) $data['duration_days'] - 1)->toDateString();
+        }
+
+        return [$data, $predecessors];
     }
 
     private function recordHistory(Activity $activity, User $user, array $before, ?string $comment): ActivityUpdate

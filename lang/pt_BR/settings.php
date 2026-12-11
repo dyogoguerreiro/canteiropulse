@@ -47,6 +47,8 @@ return [
         'quotations' => 'Cotações',
         'expenses' => 'Despesas',
         'budgets' => 'Orçamento importado',
+        'measurements' => 'Medições',
+        'daily_logs' => 'Diário de obra',
         'reports' => 'Relatórios',
         'settings' => 'Configurações',
     ],

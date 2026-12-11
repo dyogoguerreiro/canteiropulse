@@ -19,6 +19,7 @@ class Activity extends Model
     protected $fillable = [
         'project_id', 'name', 'stage', 'description', 'notes', 'responsible_id',
         'start_date', 'due_date', 'progress', 'status',
+        'wbs', 'position', 'duration_days', 'planned_value', 'labor_hours', 'crew_size', // etapa 4: cronograma
     ];
 
     protected $attributes = ['progress' => 0, 'status' => 'not_started'];
@@ -30,6 +31,10 @@ class Activity extends Model
             'start_date' => 'immutable_date',
             'due_date' => 'immutable_date',
             'progress' => 'decimal:2',
+            'planned_value' => 'decimal:2',
+            'labor_hours' => 'decimal:2',
+            'duration_days' => 'integer',
+            'crew_size' => 'integer',
         ];
     }
 
@@ -41,6 +46,27 @@ class Activity extends Model
     public function responsible(): BelongsTo
     {
         return $this->belongsTo(User::class, 'responsible_id')->withTrashed();
+    }
+
+    public function budgetItem(): BelongsTo
+    {
+        return $this->belongsTo(BudgetItem::class);
+    }
+
+    /** Predecessoras (término → início), com a folga em dias no pivô. */
+    public function predecessors(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Activity::class, 'activity_dependencies', 'activity_id', 'predecessor_id')->withPivot('lag_days');
+    }
+
+    /** Duração em dias corridos: a gravada ou a das datas. */
+    public function duration(): ?int
+    {
+        if ($this->start_date && $this->due_date) {
+            return (int) $this->start_date->diffInDays($this->due_date) + 1;
+        }
+
+        return $this->duration_days;
     }
 
     public function updates(): HasMany
