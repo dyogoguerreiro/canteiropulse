@@ -78,7 +78,7 @@ Todas as skills citadas no prompt estão disponíveis (conferido em 09/12/2026).
 | 0 — Cópia e nome novo | Concluída em 11/12/2026: pasta, nome, banco, Git novos; 227 testes verdes |
 | 0b — Retirar orçamento | Concluída em 11/12/2026: sem módulo de orçamento; aba da obra "Custos" (cotado × realizado + despesas); permissão `expenses.*`; relatório de despesas no lugar do de orçamentos; papel `estimator` exibido como "Comprador". 215 testes, 769 asserções; navegadores sem problemas |
 | 1 — Importar orçamento do Excel + EAP | Concluída em 11/12/2026: leitor `app/Services/Budgets/Import/` (porte do calccode), enviar → conferir → confirmar, revisões, aba "Orçamento" da obra com EAP e composições. Os 5 orçamentos-modelo reais conferem com o TOTAL GERAL (teste IMP-06, pula se a pasta de exemplos não existir). 226 testes, 829 asserções |
-| 2 — Destrinchar composições + lista de insumos | Não iniciada |
+| 2 — Destrinchar composições + lista de insumos | 2a concluída em 11/12/2026: `BudgetInputs` (qtd serviço × coeficiente, insumos iguais somados, composição que não fecha — ex.: transporte com DMT — entra inteira como serviço; % fora), visão "Insumos" na aba Orçamento. Asfalto real: insumos R$ 1.598.182,45 × orçamento R$ 1.598.133,36. 228 testes. Falta 2b: base SEINFRA/SINAPI para serviços sem composição no arquivo |
 | 3 — Cotar por insumo (previsto × cotado × realizado) | Não iniciada |
 | 4 — Cronograma, dependências, Gantt (duração pelas horas de MO) | Não iniciada |
 | 5 — Linha de base, físico-financeiro, curva S | Não iniciada |

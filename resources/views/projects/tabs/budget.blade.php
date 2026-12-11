@@ -38,6 +38,20 @@
             <p class="small text-body-secondary mt-3 mb-0"><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ __('budgets.read_only') }}</p>
         </div></div>
 
+        {{-- Duas visões do orçamento: estrutura (EAP) e insumos destrinchados (etapa 2) --}}
+        <ul class="nav nav-pills oc-tabs">
+            @foreach (['structure' => 'bi-diagram-3', 'inputs' => 'bi-boxes'] as $key => $icon)
+                <li class="nav-item">
+                    <a @class(['nav-link', 'active' => $budgetView === $key]) href="{{ route('projects.show', [$project, 'tab' => 'budget', 'view' => $key === 'inputs' ? 'inputs' : null]) }}" @if ($budgetView === $key) aria-current="page" @endif>
+                        <i class="bi {{ $icon }} me-1" aria-hidden="true"></i>{{ __('budgets.inputs_view.'.$key) }}
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+
+        @if ($budgetView === 'inputs')
+            @include('projects.tabs.budget-inputs')
+        @else
         {{-- Estrutura (EAP): etapas, subetapas e serviços, com a composição de cada serviço --}}
         <div class="card"><div class="card-body p-4">
             <div class="table-responsive">
@@ -109,5 +123,6 @@
                 </table>
             </div>
         </div></div>
+        @endif
     @endif
 </div>

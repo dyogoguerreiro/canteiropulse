@@ -114,8 +114,12 @@ class ProjectController extends Controller
             'quotations' => $data['quotations'] = $project->quotations()
                 ->with(['selectedProposal:id,total,supplier_id', 'selectedProposal.supplier:id,name,trade_name'])
                 ->withCount(['items', 'currentProposals'])->latest('quotation_date')->latest('id')->paginate(20)->withQueryString(),
-            'budget' => $data['budget'] = $project->activeBudget()
-                ->with(['importer:id,name', 'items.composition.inputs'])->first(),
+            'budget' => $data += [
+                'budget' => $budget = $project->activeBudget()->with(['importer:id,name', 'items.composition.inputs'])->first(),
+                // Etapa 2: insumos da obra (quantidade do serviço × coeficiente), base da cotação
+                'budgetView' => $view = $request->query('view') === 'inputs' ? 'inputs' : 'structure',
+                'inputs' => $budget && $view === 'inputs' ? app(\App\Services\Budgets\BudgetInputs::class)->forBudget($budget) : null,
+            ],
             'costs' => $data += [
                 'costs' => $comparison->forProject($project),
                 'expenses' => $project->expenses()->with(['supplier:id,name,trade_name', 'attachments'])->latest('expense_date')->latest('id')->get(),

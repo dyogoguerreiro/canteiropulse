@@ -38,6 +38,16 @@ function budgetWorkbook(string $declaredTotal = '1350.00', string $sheet = 'ORÇ
         ['Mão de Obra', null, 'FONTE', 'UNID', 'COEFICIENTE', 'PREÇO UNITÁRIO', 'TOTAL'],
         ['I2543', 'SERVENTE', 'SEINFRA', 'H', 2.5, 19.6, 49],
         [null, null, null, null, 'VALOR:', null, 100],
+        ['2.1. C3233 REGULARIZAÇÃO DO SUB-LEITO (M2)'],
+        ['Material', null, 'FONTE', 'UNID', 'COEFICIENTE', 'PREÇO UNITÁRIO', 'TOTAL'],
+        ['I0100', 'AREIA', 'SEINFRA', 'M3', 0.2, 10.2, 2.04],
+        ['Mão de Obra', null, 'FONTE', 'UNID', 'COEFICIENTE', 'PREÇO UNITÁRIO', 'TOTAL'],
+        ['I2543', 'SERVENTE', 'SEINFRA', 'H', 0.1, 19.6, 1.96],
+        [null, null, null, null, 'VALOR:', null, 4],
+        ['2.2. 94267 MEIO-FIO (M)'],
+        ['Geral', null, 'FONTE', 'UNID', 'COEFICIENTE', 'PREÇO UNITÁRIO', 'TOTAL'],
+        ['I2896', 'TRANSPORTE', 'SEINFRA', 'TXKM', 0.5, 1, 0.5],
+        [null, null, null, null, 'VALOR:', null, 12],
     ]);
     $path = tempnam(sys_get_temp_dir(), 'orc').'.xlsx';
     (new Xlsx($book))->save($path);
@@ -168,3 +178,44 @@ test('IMP-06 os orçamentos-modelo reais do escritório: total lido igual ao TOT
     'intertravado desonerado' => ['PAV_INTERTRAVADO__PAV.INT.RUAS_ORC_DES.xlsx', null, '2188496.09'],
     'intertravado onerado' => ['PAV_INTERTRAVADO__PAV.INT.RUAS_ORC_N_DES.xlsx', 'PAV_INTERTRAVADO__PAV.INT.RUAS_N_DES_COMP.UNI.xlsx', '2031481.41'],
 ]);
+
+test('INS-01 destrincha os serviços em insumos, soma os iguais e fecha com o custo direto do orçamento', function () {
+    [$organization, $user] = organizationWithUser(OrganizationRole::Manager);
+    $project = projectFor($organization);
+    $this->post(route('budgets.import.confirm', [$project, uploadBudget($this, $user, $project)]), ['sheet' => 0]);
+
+    actingIn($organization, $user);
+    $r = app(App\Services\Budgets\BudgetInputs::class)->forBudget(Budget::sole());
+    $byCode = collect($r['inputs'])->keyBy('code');
+
+    // Servente: 2 m² × 2,5 h (placa) + 100 m² × 0,1 h (regularização) = 15 h, numa linha só
+    expect($byCode['I2543']['quantity'])->toBe('15.0000')
+        ->and($byCode['I2543']['type'])->toBe('labor')
+        ->and($byCode['I2543']['services'])->toHaveCount(2)
+        ->and($byCode['I2543']['total'])->toBe('294.00')
+        ->and($byCode['I0537']['quantity'])->toBe('2.0400')
+        // Meio-fio: a composição (transporte) não fecha, então o serviço entra inteiro: 40 m × R$ 12,00
+        ->and($byCode['94267']['whole_service'])->toBeTrue()
+        ->and($byCode['94267']['type'])->toBe('service')
+        ->and($byCode['94267']['total'])->toBe('480.00')
+        ->and($r['direct_cost_inputs'])->toBe('1080.00')
+        ->and($r['direct_cost_budget'])->toBe('1080.00')
+        ->and($r['without_composition'])->toBeEmpty();
+
+    $this->get(route('projects.show', [$project, 'tab' => 'budget', 'view' => 'inputs']))->assertOk()
+        ->assertSee('SERVENTE')->assertSee(__('budgets.inputs_view.whole_service'));
+});
+
+test('INS-02 serviço sem composição no arquivo aparece na lista de pendentes da destrinchagem', function () {
+    [$organization, $user] = organizationWithUser(OrganizationRole::Manager);
+    $project = projectFor($organization);
+    $file = budgetWorkbook();
+    $book = PhpOffice\PhpSpreadsheet\IOFactory::load($file->getPathname());
+    $book->removeSheetByIndex(1);                                   // sem a aba de composições
+    (new Xlsx($book))->save($file->getPathname());
+    $this->post(route('budgets.import.confirm', [$project, uploadBudget($this, $user, $project, $file)]), ['sheet' => 0]);
+
+    actingIn($organization, $user);
+    $r = app(App\Services\Budgets\BudgetInputs::class)->forBudget(Budget::sole());
+    expect($r['inputs'])->toBeEmpty()->and(collect($r['without_composition'])->pluck('number')->all())->toBe(['1.1', '2.1', '2.2']);
+});
