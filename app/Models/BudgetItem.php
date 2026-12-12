@@ -35,7 +35,8 @@ class BudgetItem extends Model
 
     public function composition(): HasOne
     {
-        return $this->hasOne(BudgetComposition::class);
+        // Etapa 9: o serviço pode ter a do arquivo guardada (inativa) e uma escolhida/ajustada ativa
+        return $this->hasOne(BudgetComposition::class)->where('active', true);
     }
 
     public function isService(): bool

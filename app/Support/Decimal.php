@@ -44,6 +44,12 @@ final class Decimal
         return bcround($value, 2);
     }
 
+    /** |a − b| ≤ tolerância (ex.: soma lida × total do Excel, com arredondamentos). */
+    public static function near(string $a, string $b, string $tolerance): bool
+    {
+        return bccomp(ltrim(bcsub($a, $b, self::SCALE), '-'), $tolerance, self::SCALE) <= 0;
+    }
+
     public static function compare(string $a, string $b): int
     {
         return bccomp($a, $b, self::SCALE);

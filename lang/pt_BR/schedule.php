@@ -50,6 +50,20 @@ return [
     'views' => [
         'gantt' => 'Gantt',
         'curve' => 'Físico-financeiro',
+        'engineer' => 'Cronograma do engenheiro',
+    ],
+    'engineer' => [
+        'title' => 'Cronograma físico-financeiro do engenheiro',
+        'help' => 'Lido do Excel do orçamento (aba :sheet). É a referência do previsto × realizado da obra.',
+        'none' => 'O orçamento importado não trouxe cronograma físico-financeiro.',
+        'period' => ':days dias',
+        'stage' => 'Etapa',
+        'total' => 'Total',
+        'starts' => 'O período 1 começa no início da obra (:date).',
+        'no_start' => 'Informe a data de início da obra para ver as datas de cada período.',
+        'accumulated' => 'Acumulado',
+        'matches' => 'O total do cronograma confere com o do orçamento.',
+        'differs' => 'O total do cronograma (:schedule) é diferente do total do orçamento (:budget).',
     ],
     'baseline' => [
         'current' => 'Linha de base nº :number ":name" de :date',

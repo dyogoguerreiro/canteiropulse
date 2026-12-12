@@ -1,0 +1,337 @@
+
+   PASS  Tests\Unit\ActivityLateTest
+  ✓ RN-016 regra de atraso with dataset "vencida em andamento"                                                   0.39s  
+  ✓ RN-016 regra de atraso with dataset "vencida não iniciada"                                                   0.04s  
+  ✓ RN-016 regra de atraso with dataset "vence hoje"                                                             0.03s  
+  ✓ RN-016 regra de atraso with dataset "no prazo"                                                               0.03s  
+  ✓ RN-016 regra de atraso with dataset "vencida concluída"                                                      0.03s  
+  ✓ RN-016 regra de atraso with dataset "vencida cancelada"                                                      0.03s  
+  ✓ RN-016 regra de atraso with dataset "sem prazo"                                                              0.03s  
+  ✓ RN-014 normalização: concluída força 100% e avanço inicia a atividade                                        0.03s  
+
+   PASS  Tests\Unit\AuditLoggerTest
+  ✓ senhas e tokens nunca vão para o log                                                                         0.05s  
+  ✓ CPF, CNPJ e e-mail são mascarados                                                                            0.03s  
+
+   PASS  Tests\Unit\DocumentAndDecimalTest
+  ✓ CPF e CNPJ válidos são aceitos pelos dígitos verificadores                                                   0.04s  
+  ✓ CPF e CNPJ com dígito errado ou repetidos são recusados                                                      0.05s  
+  ✓ documento é exibido com a pontuação de CPF ou CNPJ                                                           0.04s  
+  ✓ RF-145 valores digitados em pt/es e em en viram decimal com ponto, sem float                                 0.05s  
+
+   PASS  Tests\Unit\FormatTest
+  ✓ datas: pt_BR e es em DD/MM/AAAA, en em MM/DD/YYYY with ('pt_BR', '25/03/2026')                               0.05s  
+  ✓ datas: pt_BR e es em DD/MM/AAAA, en em MM/DD/YYYY with ('es', '25/03/2026')                                  0.03s  
+  ✓ datas: pt_BR e es em DD/MM/AAAA, en em MM/DD/YYYY with ('en', '03/25/2026')                                  0.03s  
+  ✓ data e hora seguem o idioma                                                                                  0.05s  
+  ✓ data vazia aparece como traço                                                                                0.04s  
+  ✓ números usam o separador decimal do idioma with ('pt_BR', '1.234.567,89')                                    0.04s  
+  ✓ números usam o separador decimal do idioma with ('en', '1,234,567.89')                                       0.06s  
+  ✓ a moeda é independente do idioma                                                                             0.04s  
+  ✓ percentual                                                                                                   0.04s  
+
+   PASS  Tests\Unit\IconsTest
+  ✓ todo ícone usado nas telas está no CSS gerado                                                                0.20s  
+
+   PASS  Tests\Unit\OrganizationRoleTest
+  ✓ o administrador tem todas as permissões                                                                      0.04s  
+  ✓ toda permissão de um papel existe na lista geral with (App\Enums\OrganizationRole Enum (Admin, 'admin'))     0.03s  
+  ✓ toda permissão de um papel existe na lista geral with (App\Enums\OrganizationRole Enum (Manager, 'manager')… 0.04s  
+  ✓ toda permissão de um papel existe na lista geral with (App\Enums\OrganizationRole Enum (TechnicalLead, 'tec… 0.04s  
+  ✓ toda permissão de um papel existe na lista geral with (App\Enums\OrganizationRole Enum (Estimator, 'estimat… 0.04s  
+  ✓ toda permissão de um papel existe na lista geral with (App\Enums\OrganizationRole Enum (Collaborator, 'coll… 0.04s  
+  ✓ a matriz segue o Quadro 3 with dataset "gerente consulta usuários mas não os administra"                     0.04s  
+  ✓ a matriz segue o Quadro 3 with dataset "responsável técnico edita atividades e pendências"                   0.03s  
+  ✓ a matriz segue o Quadro 3 with dataset "comprador edita compras e despesas"                                  0.04s  
+  ✓ a matriz segue o Quadro 3 with dataset "colaborador só acessa o que lhe foi atribuído"                       0.03s  
+
+   PASS  Tests\Unit\ProposalCalculatorTest
+  ✓ CA-028 quantidade 100 × R$ 35,00 = subtotal R$ 3.500,00 (RN-031)                                             0.05s  
+  ✓ RN-031 subtotal com quantidade fracionada arredonda para centavos (meio para cima)                           0.03s  
+  ✓ CA-029 subtotal R$ 3.500,00 + frete R$ 100,00 − desconto R$ 50,00 = R$ 3.550,00 (RN-032)                     0.03s  
+  ✓ RN-032 soma vários subtotais sem erro de arredondamento de float                                             0.04s  
+  ✓ RN-033 desconto que deixaria o total negativo é recusado                                                     0.04s  
+  ✓ RN-033 desconto igual ao valor dá total zero, que é permitido                                                0.04s  
+  ✓ RN-035 identifica a menor proposta entre as comparáveis                                                      0.04s  
+  ✓ RN-035 empate: todas as propostas de menor total são destacadas                                              0.04s  
+  ✓ RN-034 sem propostas comparáveis não há menor proposta                                                       0.04s  
+
+   PASS  Tests\Feature\Activities\ActivityTest
+  ✓ CA-013 atividade válida fica vinculada à obra (RN-012)                                                       2.76s  
+  ✓ CA-014 percentual abaixo de 0 ou acima de 100 é rejeitado (RN-013) with ('-1')                               0.60s  
+  ✓ CA-014 percentual abaixo de 0 ou acima de 100 é rejeitado (RN-013) with ('100.01')                           0.52s  
+  ✓ CA-014 percentual abaixo de 0 ou acima de 100 é rejeitado (RN-013) with ('150')                              0.53s  
+  ✓ CA-014 percentual abaixo de 0 ou acima de 100 é rejeitado (RN-013) with ('abc')                              0.52s  
+  ✓ CA-015 atividade marcada como concluída fica com 100% (RN-014)                                               0.65s  
+  ✓ CA-016 atividade com prazo vencido e não concluída aparece como atrasada na listagem                         0.62s  
+  ✓ RN-017 cada atualização de avanço fica no histórico com fotos (RF-041, RF-043)                               0.85s  
+  ✓ RF-041 colaborador atualiza o avanço só das atividades atribuídas a ele                                      0.71s  
+  ✓ RN-015 responsável sem vínculo ativo com a empresa é recusado                                                0.78s  
+
+   PASS  Tests\Feature\Attachments\AttachmentTest
+  ✓ RN-053 foto válida é gravada fora da pasta pública com nome UUID                                             0.62s  
+  ✓ SEG-04 arquivo recusado: tipo não permitido, acima de 10 MB ou PHP disfarçado de imagem with dataset "execu… 0.68s  
+  ✓ SEG-04 arquivo recusado: tipo não permitido, acima de 10 MB ou PHP disfarçado de imagem with dataset "acima… 0.66s  
+  ✓ SEG-04 arquivo recusado: tipo não permitido, acima de 10 MB ou PHP disfarçado de imagem with dataset "PHP r… 0.63s  
+  ✓ SEG-04 arquivo recusado: tipo não permitido, acima de 10 MB ou PHP disfarçado de imagem with dataset "SVG (… 0.47s  
+  ✓ LGPD metadados EXIF (como a localização GPS) são removidos das fotos                                         0.49s  
+  ✓ RN-054 o arquivo só sai pela rota protegida e respeita a permissão de ver a obra                             0.71s  
+  ✓ RN-054 quem enviou foto de pendência perde o direito de excluí-la ao sair da equipe                          0.81s  
+  ✓ RF-028 quem edita a obra exclui o anexo, e o arquivo some do disco                                           0.60s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ CA-001 usuário ativo com e-mail e senha corretos acessa o painel da empresa                                  0.82s  
+  ✓ CA-002 credenciais incorretas mostram erro e não dão acesso                                                  0.72s  
+  ✓ CA-003 usuário desativado não consegue entrar                                                                0.75s  
+  ✓ SEG usuário desativado com sessão aberta perde o acesso na próxima requisição                                0.54s  
+  ✓ SEG-01 página interna sem login redireciona para o login with ('/dashboard')                                 0.10s  
+  ✓ SEG-01 página interna sem login redireciona para o login with ('/profile')                                   0.23s  
+  ✓ SEG força bruta no login é bloqueada pelo limite de tentativas                                               1.46s  
+  ✓ o login não diferencia maiúsculas de minúsculas no e-mail                                                    0.53s  
+  ✓ SEG muitas tentativas com e-mails diferentes do mesmo IP também são bloqueadas                               4.71s  
+  ✓ RF-003 o usuário encerra a sessão                                                                            0.60s  
+  ✓ usuário com e-mail não confirmado é levado à tela de confirmação                                             0.53s  
+  ✓ usuário excluído logicamente não consegue entrar                                                             0.76s  
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ CA-004 pedido de recuperação envia link com token temporário                                                 0.75s  
+  ✓ e-mail não cadastrado recebe a mesma resposta, sem revelar quais contas existem                              0.36s  
+  ✓ a senha é redefinida com o token e as sessões abertas são encerradas                                         0.87s  
+  ✓ token inválido não redefine a senha                                                                          0.84s  
+
+   PASS  Tests\Feature\Auth\RegistrationTest
+  ✓ RF-001 o cadastro cria usuário, empresa e vínculo como administrador                                         0.78s  
+  ✓ o cadastro exige senha forte with ('curta1A')                                                                0.17s  
+  ✓ o cadastro exige senha forte with ('semnumerosaqui')                                                         0.10s  
+  ✓ o cadastro exige senha forte with ('somenteminusculas123')                                                   0.25s  
+  ✓ o cadastro exige senha forte with ('SOMENTEMAIUSCULAS123')                                                   0.16s  
+  ✓ o cadastro não aceita e-mail repetido nem tipo de pessoa inválido                                            0.15s  
+  ✓ o link de confirmação de e-mail libera o acesso                                                              0.56s  
+  ✓ link de confirmação adulterado é recusado                                                                    0.51s  
+
+   PASS  Tests\Feature\Budgets\BudgetImportTest
+  ✓ IMP-01 enviar o Excel mostra a conferência e não grava nada no banco                                         0.73s  
+  ✓ IMP-02 confirmar grava a estrutura, os totais e as composições ligadas aos serviços                          1.00s  
+  ✓ IMP-03 reimportar cria a revisão 2 e a 1 fica guardada como substituída                                      0.83s  
+  ✓ IMP-04 soma dos serviços diferente do TOTAL GERAL gera aviso na conferência                                  0.73s  
+  ✓ IMP-05 arquivo que não é Excel é recusado                                                                    0.55s  
+  ✓ SEG-IMP permissões: técnico só vê, colaborador não vê, outra empresa e outro usuário não usam a conferência  1.09s  
+  ✓ IMP-06 os orçamentos-modelo reais do escritório: total lido igual ao TOTAL GERAL with dataset "pedra tosca…  4.67s  
+  ✓ IMP-06 os orçamentos-modelo reais do escritório: total lido igual ao TOTAL GERAL with dataset "pedra tosca…  6.29s  
+  ✓ IMP-06 os orçamentos-modelo reais do escritório: total lido igual ao TOTAL GERAL with dataset "asfalto (com… 8.31s  
+  ✓ IMP-06 os orçamentos-modelo reais do escritório: total lido igual ao TOTAL GERAL with dataset "intertravado… 5.43s  
+  ✓ IMP-06 os orçamentos-modelo reais do escritório: total lido igual ao TOTAL GERAL with dataset "intertravado… 8.01s  
+  ✓ INS-01 destrincha os serviços em insumos, soma os iguais e fecha com o custo direto do orçamento             0.85s  
+  ✓ INS-02 serviço sem composição no arquivo aparece na lista de pendentes da destrinchagem                      0.72s  
+
+   PASS  Tests\Feature\Budgets\FlexibleImportTest
+  ✓ PLN-01 orçamento analítico SINAPI: lê os insumos abaixo de cada serviço, fecha o total e o cronograma por m… 0.91s  
+  ✓ PLN-02 planilha própria: indicar as colunas, salvar o mapeamento e o próximo arquivo é lido sozinho          0.84s  
+  ✓ PLN-03 contrato de empreitada: total fecha e o tipo fica gravado; a composição vem da base por descrição pa… 0.82s  
+  ✓ PLN-04 montar à mão, ajustar e voltar à original, guardando a origem                                         0.77s  
+  ✓ PLN-05 ajustar a composição do arquivo cria uma adaptada; restaurar reativa a do arquivo                     0.79s  
+  ✓ SEG-PLN técnico só vê as composições; outra empresa não acha o serviço; mapeamento de outro usuário expira   1.08s  
+  ✓ PLN-06 orçamentos-modelo reais: o cronograma do engenheiro acompanha a aba certa e confere com o total with… 4.84s  
+  ✓ PLN-06 orçamentos-modelo reais: o cronograma do engenheiro acompanha a aba certa e confere com o total with… 5.80s  
+  ✓ PLN-06 orçamentos-modelo reais: o cronograma do engenheiro acompanha a aba certa e confere com o total with… 8.66s  
+  ✓ PLN-07 planilha própria com subtotal por etapa e sem coluna de item: lê tudo e vale o último total; nome já… 0.65s  
+  ✓ PLN-08 cronograma com o valor antes do % e % escrito em pontos (25 = 25%)                                    0.12s  
+
+   PASS  Tests\Feature\Budgets\InputQuotationTest
+  ✓ COT-INS-01 gera a cotação com os insumos marcados, criando os itens no catálogo                              0.83s  
+  ✓ COT-INS-02 cotado aprovado e despesa ligada aparecem no previsto × cotado × realizado do insumo              0.92s  
+  ✓ SEG-COT-INS chave inventada é recusada e técnico (só vê) não gera cotação                                    0.79s  
+
+   PASS  Tests\Feature\Budgets\ReferenceBaseTest
+  ✓ REF-01 importa o CSV da base; importar de novo substitui a mesma versão sem duplicar                         0.15s  
+  ✓ REF-02 serviço sem composição no arquivo é destrinchado pela base, abrindo a auxiliar, na versão e regime d… 0.78s  
+
+   PASS  Tests\Feature\DailyLogs\DailyLogTest
+  ✓ RDO-01 grava o diário do dia com efetivo, equipamento e fotos; o mesmo dia atualiza em vez de duplicar       1.32s  
+  ✓ RDO-02 envio guardado sem internet (JSON com client_uuid) não duplica quando repetido                        0.65s  
+  ✓ SEG-RDO comprador só vê; colaborador não vê; foto de outro diário segue a permissão da obra; outra empresa…  0.87s  
+  ✓ PWA manifesto e service worker são servidos do próprio site                                                  0.13s  
+
+   PASS  Tests\Feature\DashboardTest
+  ✓ RF-118 os indicadores contam os dados reais da empresa                                                       0.91s  
+  ✓ RN-003 o colaborador vê no painel só os números das obras da equipe dele                                     0.62s  
+  ✓ CA-041 / CA-042 concluir uma atividade atrasada atualiza os indicadores do painel                            0.80s  
+  ✓ RF-123 cotações em andamento vêm do banco, só da empresa atual                                               0.96s  
+
+   PASS  Tests\Feature\Issues\IssueTest
+  ✓ CA-017 / CA-018 pendência válida é gravada na obra com a prioridade escolhida e fotos                        0.58s  
+  ✓ CA-019 resolver exige a descrição da resolução (RN-021)                                                      0.58s  
+  ✓ CA-020 o histórico mostra quem mudou a situação e quando (RN-022)                                            0.76s  
+  ✓ RF-048 colaborador registra pendência só nas obras da equipe e não escolhe responsável                       0.71s  
+  ✓ RF-055 o responsável pela pendência pode atualizar a situação                                                0.65s  
+  ✓ RF-057 filtros por prioridade e situação                                                                     0.58s  
+
+   PASS  Tests\Feature\LocaleTest
+  ✓ RF-145 o idioma padrão é português do Brasil                                                                 0.11s  
+  ✓ RF-145 o visitante troca o idioma na tela de login with ('en', 'Sign in to CanteiroPulse')                   0.12s  
+  ✓ RF-145 o visitante troca o idioma na tela de login with ('es', 'Ingresar a CanteiroPulse')                   0.11s  
+  ✓ SEG a troca de idioma não redireciona para outro site                                                        0.24s  
+  ✓ RF-145 idioma inexistente é recusado                                                                         0.12s  
+  ✓ RF-145 a preferência pessoal tem prioridade sobre o padrão da empresa                                        0.77s  
+
+   PASS  Tests\Feature\Measurements\MeasurementTest
+  ✓ MED-01 abre com o avanço atual, recalcula o valor, aprova e leva o avanço para as atividades                 1.25s  
+  ✓ SEG-MED comprador só vê, colaborador não vê e outra empresa não acha                                         0.90s  
+
+   PASS  Tests\Feature\Notifications\NotificationTest
+  ✓ NOT-01 atribuir uma atividade avisa o novo responsável, e não quem atribuiu                                  0.72s  
+  ✓ NOT-02 resolver uma pendência avisa quem a registrou                                                         0.54s  
+  ✓ NOT-04 quem saiu da empresa não recebe aviso                                                                 0.51s  
+  ✓ NOT-05 o sino e a lista mostram só as notificações da empresa atual                                          0.84s  
+  ✓ NOT-06 abrir a notificação marca como lida e leva ao registro                                                0.54s  
+  ✓ NOT-07 endereço externo gravado na notificação não é seguido (redirecionamento aberto)                       0.53s  
+  ✓ NOT-08 ninguém abre a notificação de outro usuário                                                           0.54s  
+  ✓ NOT-09 marcar todas como lidas                                                                               0.50s  
+  ✓ NOT-10 / RF-144 atividade atrasada avisa o responsável no primeiro dia de atraso, em cada empresa            0.81s  
+  ✓ NOT-11 o comando diário de atrasos está agendado                                                             0.12s  
+
+   PASS  Tests\Feature\Organizations\CurrentOrganizationTest
+  ✓ CA-008 usuário sem vínculo ativo com nenhuma empresa tem o acesso negado                                     0.53s  
+  ✓ RN-002 a sessão não aceita uma empresa sem vínculo, mesmo se o ID for forçado                                0.96s  
+  ✓ CA-006 trocar para uma empresa de outro cliente responde como inexistente                                    0.76s  
+  ✓ RF-007 quem pertence a duas empresas troca de empresa e as permissões acompanham                             0.97s  
+  ✓ RN-005 papéis são criados separadamente para cada empresa                                                    0.70s  
+  ✓ o menu mostra só os módulos permitidos ao papel                                                              0.60s  
+
+   PASS  Tests\Feature\ProfileTest
+  ✓ RF-005 o usuário altera os próprios dados e a alteração é auditada                                           0.55s  
+  ✓ trocar o e-mail exige confirmar o novo endereço                                                              0.67s  
+  ✓ RF-006 a troca de senha exige a senha atual                                                                  0.63s  
+  ✓ RF-006 ao trocar a senha, as sessões dos outros aparelhos são encerradas                                     0.56s  
+
+   PASS  Tests\Feature\Projects\ProjectTest
+  ✓ CA-009 obra com os campos obrigatórios é gravada na empresa atual                                            0.55s  
+  ✓ CA-010 campo obrigatório vazio mostra mensagem de validação                                                  0.54s  
+  ✓ CA-011 término anterior ao início impede o cadastro (RN-009)                                                 0.54s  
+  ✓ CA-012 a obra aparece na listagem com seus dados principais                                                  0.77s  
+  ✓ RF-029 a busca e o filtro por situação restringem a listagem                                                 0.66s  
+  ✓ RN-006 o código é único na empresa, mas pode repetir em outra empresa                                        0.79s  
+  ✓ RN-008 responsável técnico de outra empresa é recusado                                                       0.90s  
+  ✓ RF-032 / RN-010 só obra concluída ou cancelada é arquivada, e o histórico continua acessível                 0.80s  
+  ✓ RF-019 quem só consulta obras não cadastra nem edita                                                         0.62s  
+  ✓ RN-003 colaborador só vê as obras da equipe dele                                                             0.65s  
+  ✓ RF-033 equipe: adiciona pessoa ativa da empresa e o responsável técnico não pode ser removido                0.75s  
+  ✓ cada aba da página da obra abre sem erro with ('overview')                                                   0.67s  
+  ✓ cada aba da página da obra abre sem erro with ('activities')                                                 0.57s  
+  ✓ cada aba da página da obra abre sem erro with ('issues')                                                     0.57s  
+  ✓ cada aba da página da obra abre sem erro with ('team')                                                       0.62s  
+  ✓ cada aba da página da obra abre sem erro with ('files')                                                      0.59s  
+  ✓ SEG-05 texto digitado com HTML é exibido escapado (XSS armazenado)                                           0.59s  
+
+   PASS  Tests\Feature\Purchasing\CatalogSupplierTest
+  ✓ CA-021 / CA-022 material com campos obrigatórios e unidade válida entra no catálogo                          0.57s  
+  ✓ CA-022 material sem unidade ou com unidade inexistente é recusado (RN-023)                                   0.51s  
+  ✓ CA-033 mudar o preço de referência guarda o histórico e não altera a proposta já registrada (RN-025)         0.74s  
+  ✓ CA-023 fornecedor com dados obrigatórios fica disponível; CNPJ é validado e gravado só com dígitos           0.61s  
+  ✓ CA-024 a empresa A não vê nem abre fornecedores e materiais da empresa B                                     0.82s  
+  ✓ SEG-03 colaborador não acessa o catálogo; técnico vê mas não cadastra                                        0.60s  
+
+   PASS  Tests\Feature\Purchasing\ExpenseTest
+  ✓ CA-040 cotado e realizado aparecem separados, sem misturar as tabelas (RN-046)                               0.76s  
+  ✓ RF-111 despesa com valor zero ou data futura é recusada                                                      0.55s  
+  ✓ SEG-03 despesa de outra empresa não é encontrada e colaborador não lança despesas                            0.91s  
+
+   PASS  Tests\Feature\Purchasing\PurchasingScreensTest
+  ✓ RF-145 telas de catálogo, fornecedores, cotações e orçamentos abrem em pt_BR, en e es with ('pt_BR')         2.14s  
+  ✓ RF-145 telas de catálogo, fornecedores, cotações e orçamentos abrem em pt_BR, en e es with ('en')            2.07s  
+  ✓ RF-145 telas de catálogo, fornecedores, cotações e orçamentos abrem em pt_BR, en e es with ('es')            2.14s  
+  ✓ RF-145 a comparação mostra os valores no formato do idioma do usuário                                        0.67s  
+
+   PASS  Tests\Feature\Purchasing\QuotationTest
+  ✓ CA-025 / CA-026 cotação criada em elaboração e item associado com quantidade válida                          0.67s  
+  ✓ RN-028 cotação sem itens não pode ser enviada aos fornecedores                                               0.66s  
+  ✓ CA-027 proposta válida guarda preços e condições; subtotal e total são calculados no servidor                0.64s  
+  ✓ RN-026 proposta de fornecedor de outra empresa é recusada                                                    0.83s  
+  ✓ RN-033 desconto maior que o valor da proposta é recusado                                                     0.62s  
+  ✓ CA-030 a comparação mostra os totais e destaca a menor proposta, sem escolhê-la (RN-035)                     0.73s  
+  ✓ RN-034 proposta incompleta ou vencida não disputa a menor proposta                                           0.68s  
+  ✓ CA-031 escolha da menor proposta é registrada com autor e data, sem justificativa                            0.65s  
+  ✓ CA-032 escolher proposta que não é a menor exige justificativa (RN-037)                                      0.73s  
+  ✓ RN-036 técnico (só consulta) não pode escolher a proposta                                                    0.79s  
+  ✓ RN-038 / RN-039 revisão depois da escolha preserva a proposta escolhida e cria nova versão                   0.66s  
+  ✓ CA-034 relatório da cotação em PDF                                                                           0.94s  
+  ✓ CA-007 usuário lista e abre só cotações da própria empresa (troca de ID dá 404)                              1.00s  
+
+   PASS  Tests\Feature\Reports\ReportTest
+  ✓ CA-043 o relatório de obras mostra só os registros dos filtros e da própria empresa                          0.91s  
+  ✓ CA-043 o filtro por obra restringe o relatório de atividades                                                 0.77s  
+  ✓ CA-044 o relatório exportado é um PDF legível com os mesmos filtros                                          0.93s  
+  ✓ RF-127 a RF-132 os seis relatórios abrem e exportam para quem tem permissão with ('projects')                1.09s  
+  ✓ RF-127 a RF-132 os seis relatórios abrem e exportam para quem tem permissão with ('activities')              0.99s  
+  ✓ RF-127 a RF-132 os seis relatórios abrem e exportam para quem tem permissão with ('issues')                  0.94s  
+  ✓ RF-127 a RF-132 os seis relatórios abrem e exportam para quem tem permissão with ('quotations')              0.99s  
+  ✓ RF-127 a RF-132 os seis relatórios abrem e exportam para quem tem permissão with ('suppliers')               1.05s  
+  ✓ RF-127 a RF-132 os seis relatórios abrem e exportam para quem tem permissão with ('expenses')                0.94s  
+  ✓ RF-131 a comparação de fornecedores soma as propostas de cada fornecedor                                     0.66s  
+  ✓ RF-133 período com data final anterior à inicial é recusado                                                  0.70s  
+  ✓ RN-001 obra de outra empresa não pode ser usada como filtro do relatório                                     1.03s  
+  ✓ RN-003 colaborador sem permissão de relatórios recebe 403                                                    0.60s  
+  ✓ RF-111 o relatório de despesas soma só as despesas da empresa atual                                          0.86s  
+
+   PASS  Tests\Feature\Schedule\PhysicalFinancialTest
+  ✓ FF-01 espalha o valor pelos dias, soma por mês e acumula; executado vem do avanço                            0.61s  
+  ✓ BAS-01 linha de base guarda as datas; atraso depois dela aparece no Gantt e vira a referência da curva       0.88s  
+  ✓ SEG-BAS comprador não grava linha de base                                                                    0.65s  
+
+   PASS  Tests\Feature\Schedule\ScheduleTest
+  ✓ CRO-01 monta o cronograma pelo orçamento: valor do serviço, duração pelas horas de mão de obra e sequência   0.93s  
+  ✓ CRO-02 predecessora na edição empurra as datas no recálculo e ciclo é recusado                               0.68s  
+  ✓ SEG-CRO técnico vê o cronograma; comprador e outra empresa não montam                                        1.01s  
+
+   PASS  Tests\Feature\Security\SecurityHeadersTest
+  ✓ SEG cabeçalhos de segurança estão presentes em todas as respostas with ('/login')                            0.24s  
+  ✓ SEG cabeçalhos de segurança estão presentes em todas as respostas with ('/register')                         0.14s  
+  ✓ SEG cabeçalhos de segurança estão presentes em todas as respostas with ('/rota-que-nao-existe')              0.14s  
+  ✓ SEG o nonce do CSP é aplicado aos scripts gerados pelo Vite                                                  0.12s  
+  ✓ SEG-02 formulário enviado sem token CSRF é rejeitado                                                         0.59s  
+  ✓ SEG página de erro não mostra detalhes técnicos                                                              0.24s  
+
+   PASS  Tests\Feature\Security\TenantIsolationTest
+  ✓ CA-005 a listagem de obras não mostra obras de outra empresa                                                 1.04s  
+  ✓ CA-006 trocar o ID da obra na URL responde como inexistente with dataset "ver"                               0.79s  
+  ✓ CA-006 trocar o ID da obra na URL responde como inexistente with dataset "editar"                            0.73s  
+  ✓ CA-006 trocar o ID da obra na URL responde como inexistente with dataset "salvar"                            0.70s  
+  ✓ CA-006 trocar o ID da obra na URL responde como inexistente with dataset "arquivar"                          0.92s  
+  ✓ CA-006 trocar o ID da obra na URL responde como inexistente with dataset "nova atividade"                    0.88s  
+  ✓ CA-006 trocar o ID da obra na URL responde como inexistente with dataset "nova pendência"                    0.91s  
+  ✓ CA-006 trocar o ID da obra na URL responde como inexistente with dataset "anexar"                            0.86s  
+  ✓ CA-006 atividade, pendência e anexo de outra empresa respondem como inexistentes                             0.83s  
+  ✓ CA-006 administrador não altera usuário de outra empresa                                                     0.96s  
+  ✓ RN-011 o banco recusa ligar uma atividade à obra de outra empresa (FK composta)                              0.75s  
+  ✓ RN-011 o banco recusa responsável sem vínculo com a empresa da obra (FK composta)                            0.78s  
+  ✓ RN-001 sem empresa atual as consultas não devolvem nada                                                      0.49s  
+
+   PASS  Tests\Feature\Site\Stage8Test
+  ✓ SITE-01 visitante vê a apresentação; quem entrou vai ao painel                                               0.56s  
+  ✓ REL-CLI-01 relatório ao cliente em PDF; colaborador sem relatórios não baixa                                 1.02s  
+  ✓ ALR-01 alertas: atividade que não começou, dia sem diário e atraso sobre a linha de base (segunda-feira)     0.62s  
+
+   PASS  Tests\Feature\TranslationKeysTest
+  ✓ RF-145 todas as chaves de tradução do pt_BR existem nos outros idiomas                                       0.14s  
+  ✓ RF-145 os arquivos JSON de tradução existem para cada idioma                                                 0.13s  
+
+   PASS  Tests\Feature\Users\UserManagementTest
+  ✓ RF-011 administrador convida usuário novo, que recebe o link para criar a senha                              0.77s  
+  ✓ RF-011 e-mail já cadastrado em outra empresa vincula a mesma conta                                           1.04s  
+  ✓ RF-014 troca de papel e proteção do último administrador (RN-005)                                            0.69s  
+  ✓ RF-016 usuário desativado perde o acesso na hora, mas continua no histórico (RN-004)                         0.63s  
+  ✓ RF-016 o administrador não desativa a si mesmo                                                               0.55s  
+  ✓ SEG-03 colaborador não acessa usuários nem configurações with ('users.index')                                0.59s  
+  ✓ SEG-03 colaborador não acessa usuários nem configurações with ('users.create')                               0.60s  
+  ✓ SEG-03 colaborador não acessa usuários nem configurações with ('settings.index')                             0.50s  
+  ✓ SEG-03 colaborador não acessa usuários nem configurações with ('settings.roles')                             0.59s  
+  ✓ SEG-03 colaborador não acessa usuários nem configurações with ('settings.audit')                             0.56s  
+  ✓ SEG-03 gerente consulta usuários, mas não convida nem altera configurações                                   0.68s  
+  ✓ RF-008 / RF-138 administrador altera dados e preferências da empresa                                         0.57s  
+  ✓ RF-016 administrador envia o logotipo, guardado em pasta privada e servido só para a empresa                 1.21s  
+  ✓ RF-016 / SEG-04 logotipo que não é imagem é recusado                                                         0.56s  
+  ✓ RF-137 / RF-139 matriz de papéis e auditoria abrem para o administrador                                      0.67s  
+
+  Tests:    259 passed (1130 assertions)
+  Duration: 204.40s
+

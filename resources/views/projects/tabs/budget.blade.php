@@ -20,9 +20,12 @@
                     <h2 class="h6 fw-bold mb-1">{{ __('budgets.title') }} · {{ __('budgets.revision', ['n' => $budget->revision]) }}</h2>
                     <div class="small text-body-secondary">{{ __('budgets.imported_by', ['name' => $budget->importer?->name, 'date' => Format::dateTime($budget->created_at)]) }}</div>
                 </div>
-                @if ($canImport)
-                    <a href="{{ route('budgets.import.create', $project) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-upload me-1" aria-hidden="true"></i>{{ __('budgets.reimport_button') }}</a>
-                @endif
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('budgets.compositions.index', $project) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-list-check me-1" aria-hidden="true"></i>{{ __('budgets.compositions.button') }}</a>
+                    @if ($canImport)
+                        <a href="{{ route('budgets.import.create', $project) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-upload me-1" aria-hidden="true"></i>{{ __('budgets.reimport_button') }}</a>
+                    @endif
+                </div>
             </div>
             <div class="row g-3 small">
                 <div class="col-sm-6 col-xl-3"><div class="text-body-secondary">{{ __('budgets.file') }}</div><div class="text-break">{{ $budget->file_name }} · {{ $budget->sheet }}</div></div>
@@ -31,6 +34,10 @@
                         @if ($budget->regime) · {{ __('budgets.regimes.'.$budget->regime) }}@endif</div></div>
                 <div class="col-sm-6 col-xl-3"><div class="text-body-secondary">{{ __('budgets.bdi') }}</div><div>{{ $budget->bdi_percent !== null ? Format::number($budget->bdi_percent, 2).'%' : '—' }}</div></div>
                 <div class="col-sm-6 col-xl-3"><div class="text-body-secondary">{{ __('budgets.declared_total') }}</div><div class="fs-5 fw-bold">{{ Format::money($budget->declared_total) }}</div></div>
+                <div class="col-sm-6 col-xl-3"><div class="text-body-secondary">{{ __('budgets.format') }}</div><div>{{ __('budgets.formats.'.$budget->source_format) }}</div></div>
+                <div class="col-sm-6 col-xl-3"><div class="text-body-secondary">{{ __('budgets.kind') }}</div><div>{{ __('budgets.kinds.'.$budget->kind) }}</div></div>
+                <div class="col-sm-12 col-xl-6"><div class="text-body-secondary">{{ __('budgets.import.schedule') }}</div>
+                    <div>@if ($budget->schedule_sheet)<a href="{{ route('projects.show', [$project, 'tab' => 'schedule', 'view' => 'engineer']) }}">{{ $budget->schedule_sheet }} · {{ Format::money($budget->schedule_total) }}</a>@else<span class="text-body-secondary">{{ __('budgets.import.schedule_none') }}</span>@endif</div></div>
             </div>
             @if ($budget->warnings)
                 <ul class="small text-warning mt-3 mb-0">@foreach ($budget->warnings as $w)<li>{{ $w }}</li>@endforeach</ul>
@@ -85,7 +92,7 @@
                                         <td></td>
                                         <td colspan="6" class="pt-0">
                                             <details>
-                                                <summary class="small">{{ __('budgets.show_composition') }} ({{ $item->composition->inputs->count() }})</summary>
+                                                <summary class="small">{{ __('budgets.show_composition') }} ({{ $item->composition->inputs->count() }}) · {{ __('budgets.compositions.origins.'.$item->composition->origin) }}</summary>
                                                 <div class="table-responsive">
                                                     <table class="table table-sm small mt-2 mb-1">
                                                         <thead><tr>

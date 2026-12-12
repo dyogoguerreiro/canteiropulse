@@ -1,7 +1,7 @@
 # CanteiroPulse — guia para o Claude Code
 
 SaaS web multiempresa de **planejamento e controle de obras** (cronograma, Gantt, curva S, medições, diário de obra, cotações).
-Nasceu como cópia do ObraControl (TCC, intacto em `C:\dev\obracontrol`) em 11/12/2026. Explicar decisões de forma didática, em pt-BR, com caminhos completos.
+Nasceu como cópia do ObraControl (TCC) em 11/12/2026; a pasta do ObraControl foi apagada em 12/12/2026. Pastas mantidas: `C:\dev\canteiropulse` (código), `C:\ObraControl\ObraControl\{CanteiroPulse,OrçaCore,StudioEng}` (documentos; o atualizador SINAPI/calccode fica em `OrçaCore\ATUALIZADOR SINAPI`). Explicar decisões de forma didática, em pt-BR, com caminhos completos.
 
 ## Decisões do produto (usuário, 11/12/2026)
 - **Não MONTA orçamento: IMPORTA o orçamento pronto em Excel** (SEINFRA, SINAPI, próprio) e o destrincha: EAP (grupos = etapas, itens = serviços) → composições (do Excel ou da base SEINFRA/SINAPI) → insumos (qtd serviço × coeficiente) → lista consolidada para COTAR → cronograma. Montar orçamento é do **OrçaCore**.
@@ -12,9 +12,16 @@ Nasceu como cópia do ObraControl (TCC, intacto em `C:\dev\obracontrol`) em 11/1
 - **Nada publicado na web** até o usuário criar a conta e o e-mail novos do programa. Custo zero (sem API, IA ou hospedagem paga).
 - Estudo de referência (SeObra e concorrentes) e ordem das etapas: `docs/ESTUDO_CanteiroPulse_v1.md`.
 
+## Decisões do produto (usuário, 12/12/2026 — etapas 9 em diante)
+- **O planejamento é da obra como um todo:** etapa → serviço. **Não** separar por ambiente/local (bloco, pavimento, cômodo).
+- Empreitada sem horas: horas estimadas pela produtividade da composição SEINFRA/SINAPI equivalente (o engenheiro pode trocar).
+- Produção do diário: o mestre lança e o engenheiro aprova; só o aprovado entra no avanço e na produtividade.
+- Calendário: **trabalho de segunda a sexta** (sem sábado); durações em dias úteis.
+- O cronograma físico-financeiro que vem no Excel do orçamento (aba CRONOGRAMA/CRONO_*, etapa × períodos de 30 dias) é o **cronograma do engenheiro responsável**, a referência do previsto × realizado.
+
 ## Fontes da verdade
 1. `docs/ESTUDO_CanteiroPulse_v1.md` (seções 5 e 8: módulos e etapas).
-2. `docs/ERS-001.md` do ObraControl para os módulos herdados (RF/RN/CA continuam valendo para eles).
+2. `docs/ERS-001.md` (cópia local, herdada do ObraControl) para os módulos herdados (RF/RN/CA continuam valendo para eles).
 
 ## Stack
 - PHP 8.3+, Laravel 13 (monolito modular MVC), PostgreSQL 16+ (local: 18).
@@ -85,6 +92,7 @@ Todas as skills citadas no prompt estão disponíveis (conferido em 09/12/2026).
 | 6 — Medições e boletim PDF | Concluída em 11/12/2026: `measurements`/`measurement_items` (% acumulado, 1 rascunho por obra, período sem sobreposição), aprovar leva o avanço às atividades, boletim PDF. Permissão `measurements.*` |
 | 7 — Diário de obra PWA offline | Concluída em 11/12/2026: `daily_logs` (1 por obra/dia, `client_uuid`), fotos, PDF, `public/manifest.webmanifest` + `public/sw.js`; sem internet a fila fica no localStorage e é enviada ao voltar. Permissão `daily_logs.*` |
 | 8 — Site, cadastro (local), relatório do cliente, alertas | Concluída em 11/12/2026: página de apresentação em `/` (visitante), relatório ao cliente em PDF, `canteiropulse:site-alerts` (07:05). Nada publicado na web. 248 testes |
+| 9 — Importador flexível + cronograma do engenheiro | Concluída em 12/12/2026: formatos office, analítico (insumos abaixo do serviço) e planilha própria (colunas indicadas, mapeamento salvo por empresa); empreitada (`budgets.kind`); cronograma físico-financeiro do Excel (`budget_schedule_*`, visão "Cronograma do engenheiro"); composições com origem (arquivo, base pelo código/descrição via pg_trgm, manual, ajustada) e tela Composições. Planilhas de teste em `tests/Fixtures/orcamentos` (`scripts/gerar_planilhas_teste.py`) |
 
 
 ## Decisões técnicas da Fase 2 (não óbvias)
@@ -146,3 +154,4 @@ Todas as skills citadas no prompt estão disponíveis (conferido em 09/12/2026).
 - `expenses` ganha `document_number` e `created_by`; o comprovante usa a tabela polimórfica `attachments` em vez de `attachment_id`.
 - Fase 5 — `notifications` (tabela padrão do Laravel) ganha `organization_id` (FK organizations, cascade) e o índice `(notifiable_type, notifiable_id, organization_id, read_at)`: o sino e a lista mostram só os avisos da empresa atual.
 - 11/12/2026 (etapas 2b a 8): `quotation_items.budget_input_key` e `expenses.budget_input_key`; em `activities`: `budget_item_id`, `wbs`, `position`, `duration_days`, `planned_value`, `labor_hours`, `crew_size`; tabelas novas `activity_dependencies`, `schedule_baselines`, `measurements`, `measurement_items`, `daily_logs`, `reference_compositions`, `reference_composition_items` (estas duas sem empresa: base pública).
+- 12/12/2026 (etapa 9): extensão `pg_trgm`; `reference_compositions.search_text` (gerada: descrição minúscula sem acento) + índice GIN trigram. `budgets` ganha `source_format` (office/analytic/mapped), `kind` (budget/labor_contract), `schedule_sheet`, `schedule_period_days`, `schedule_total`. Tabelas novas `budget_schedule_rows` (etapa do cronograma do engenheiro, FK composta para budgets e budget_items) e `budget_schedule_values` (period, percent numeric(9,6), value numeric(14,2)). `budget_compositions` ganha `origin` (file/reference/manual/adapted), `active` (UNIQUE parcial: uma ativa por serviço), `reference_composition_id`, `based_on_id` (FK composta, ON DELETE SET NULL só da coluna) e `created_by`; `sheet` e `excel_row` passam a aceitar NULL. Tabela nova `budget_import_mappings` (organization_id, name UNIQUE por empresa, header jsonb, columns jsonb, created_by).

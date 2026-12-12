@@ -4,7 +4,7 @@ Este é o formato que o **CanteiroPulse importa** e que o **OrçaCore vai gerar*
 
 Os arquivos de exemplo estão em `C:\ObraControl\ObraControl\CanteiroPulse\exemplos-orcamento\`, com 3 obras de pavimentação (pedra tosca e asfalto em Miraíma, intertravado em Pacoti), cada uma com e sem desoneração.
 
-Leitor de referência, já testado e em Python: `C:\ObraControl\ObraControl\ATUALIZADOR SINAPI\1_PROGRAMA_PYTHON\src\calccode\modelos\` (`orcamento.py`, `composicoes.py`, `comum.py`). O importador do CanteiroPulse é um porte dessa lógica.
+Leitor de referência, já testado e em Python: `C:\ObraControl\ObraControl\OrçaCore\ATUALIZADOR SINAPI\1_PROGRAMA_PYTHON\src\calccode\modelos\` (`orcamento.py`, `composicoes.py`, `comum.py`). O importador do CanteiroPulse é um porte dessa lógica.
 
 ## Abas
 
@@ -76,6 +76,14 @@ A quantidade do orçamento vem daqui: `VLOOKUP(item, MEMORIAL!A:O, 15, 0)`.
 
 Cada linha tem `ITEM`, `DESCRIÇÃO`, `%` da obra e `VALOR`, seguidos de pares (`%`, `VALOR`) por período de 30 dias. A última coluna mostra o acumulado, que deve dar 100%. Há linha de total por período.
 
+Etapa 9: o leitor (`EngineerScheduleReader`) acha o cabeçalho `ITEM` com títulos de período `30 DIAS`, `MÊS 1` ou `1º MÊS`; o `%` fica na coluna do título e o valor na seguinte (ou o contrário, se o subtítulo disser). Vale o valor de cada período; a soma é conferida com o valor da etapa e com o total do orçamento (avisos na importação). Com abas `CRONO_CD`/`CRONO_SD`, vai junto a do mesmo regime da aba do orçamento.
+
+## Outros formatos aceitos (etapa 9)
+
+- **Analítico (SINAPI e sistemas de orçamento):** cabeçalho `Item | Código | Banco | Descrição | Tipo | Und | Quant. | Valor Unit | Valor Unit com BDI | Total`; abaixo de cada serviço, linhas `Composição` (o próprio serviço, ignorada), `Composição Auxiliar` (vira insumo do tipo serviço, aberto pela base) e `Insumo` (categoria da coluna Tipo; Quant. = coeficiente). Linha `Total Geral` na coluna Item.
+- **Planilha própria:** o usuário indica a aba, a linha do cabeçalho e a coluna de cada campo (descrição e total obrigatórios). Linha com unidade ou código é serviço; só texto é etapa. Linhas `TOTAL`/`SUBTOTAL` não são itens: vale o último total (ou `TOTAL GERAL`). O mapeamento pode ser salvo por empresa e é aplicado sozinho a arquivos com o mesmo cabeçalho.
+- **Contrato de empreitada:** qualquer um dos formatos, marcado no envio; as horas por função virão da composição equivalente da base.
+
 ## O que o CanteiroPulse faz com cada aba
 
 | Aba | Uso |
@@ -83,5 +91,5 @@ Cada linha tem `ITEM`, `DESCRIÇÃO`, `%` da obra e `VALOR`, seguidos de pares (
 | Orçamento | Estrutura da obra (EAP): etapas, subetapas e serviços com quantidade e preço. Total conferido com o `TOTAL GERAL` |
 | Composições | Destrinchar cada serviço em insumos: quantidade do serviço × coeficiente. É a base da lista de cotação e da duração sugerida |
 | Memorial | Fica guardado como referência e é mostrado na medição |
-| Cronograma | Sugestão inicial do cronograma, com a distribuição por período |
+| Cronograma | Lido como **cronograma do engenheiro** (etapa × período, % e valor), referência do previsto × realizado (etapa 9) |
 | BDI e encargos | Guardados como informação do orçamento, para mostrar e conferir |

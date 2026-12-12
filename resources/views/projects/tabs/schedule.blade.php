@@ -110,3 +110,7 @@
 @if ($scheduleView === 'curve')
     @include('projects.tabs.schedule-curve')
 @endif
+
+@if ($scheduleView === 'engineer')
+    @include('projects.tabs.schedule-engineer')
+@endif

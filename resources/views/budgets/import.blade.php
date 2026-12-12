@@ -25,6 +25,13 @@
                             <div id="{{ $field }}_help" class="form-text">{{ __($field === 'budget_file' ? 'budgets.import.budget_help' : 'budgets.import.compositions_help') }}</div>
                         </div>
                     @endforeach
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="labor_contract" name="labor_contract" value="1" @checked(old('labor_contract')) aria-describedby="labor_contract_help">
+                            <label class="form-check-label" for="labor_contract">{{ __('budgets.import.labor_contract') }}</label>
+                            <div id="labor_contract_help" class="form-text">{{ __('budgets.import.labor_contract_help') }}</div>
+                        </div>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary mt-4"><i class="bi bi-upload me-1" aria-hidden="true"></i>{{ __('budgets.import.send') }}</button>
             </form>
@@ -38,8 +45,15 @@
             </div>
         @endif
 
+        @if ($result['applied_mapping'] ?? null)
+            <div class="alert alert-info small" role="status"><i class="bi bi-table me-1" aria-hidden="true"></i>{{ __('budgets.import.applied_mapping', ['name' => $result['applied_mapping']]) }}</div>
+        @endif
+
         @if ($result['budgets'] === [])
-            <div class="card"><div class="card-body p-4">
+            @if (($result['previews'] ?? []) !== [])
+                @include('budgets.partials.mapping')
+            @endif
+            <div class="card mt-3"><div class="card-body p-4">
                 <p class="mb-3">{{ __('budgets.import.nothing_found') }}</p>
                 <a href="{{ route('budgets.import.create', $project) }}" class="btn btn-outline-secondary">{{ __('budgets.import.other_file') }}</a>
             </div></div>
@@ -61,6 +75,8 @@
                                     <input class="form-check-input" type="radio" name="sheet" id="sheet_{{ $i }}" value="{{ $i }}" @checked($i === 0)>
                                     <label class="form-check-label fw-bold" for="sheet_{{ $i }}">{{ __('budgets.sheet') }} {{ $b['sheet'] }}
                                         @if ($b['regime'])<span class="badge text-bg-secondary ms-1">{{ __('budgets.regimes.'.$b['regime']) }}</span>@endif
+                                        <span class="badge text-bg-secondary ms-1">{{ __('budgets.formats.'.($b['format'] ?? 'office')) }}</span>
+                                        @if (($result['meta']['kind'] ?? 'budget') === 'labor_contract')<span class="badge text-bg-warning ms-1">{{ __('budgets.kinds.labor_contract') }}</span>@endif
                                     </label>
                                 </div>
                                 <dl class="row small mb-3">
@@ -71,6 +87,18 @@
                                     <dt class="col-sm-3">{{ __('budgets.budget_date') }}</dt><dd class="col-sm-9">{{ $month($b['budget_date']) }}</dd>
                                     <dt class="col-sm-3">{{ __('budgets.stages') }} / {{ __('budgets.services') }}</dt><dd class="col-sm-9">{{ $levels[1] ?? 0 }} / {{ $levels[3] ?? 0 }}</dd>
                                     <dt class="col-sm-3">{{ __('budgets.with_composition') }}</dt><dd class="col-sm-9">{{ $result['links'][$i]['with_composition'] }} / {{ $result['links'][$i]['services'] }}</dd>
+                                    @php $sched = isset($result['schedule_for'][$i]) ? $result['schedules'][$result['schedule_for'][$i]] : null; @endphp
+                                    <dt class="col-sm-3">{{ __('budgets.import.schedule') }}</dt>
+                                    <dd class="col-sm-9">
+                                        @if ($sched)
+                                            {{ __('budgets.import.schedule_found', ['sheet' => $sched['sheet'], 'periods' => $sched['periods'], 'days' => $sched['period_days'], 'total' => $money($sched['total'])]) }}
+                                            @php $schedOk = $result['schedule_matches'][$i] ?? false; @endphp
+                                            <span @class(['d-block', 'oc-diff-down' => $schedOk, 'oc-diff-up' => ! $schedOk])>{{ $schedOk ? __('budgets.import.schedule_matches') : __('budgets.import.schedule_differs') }}</span>
+                                            @foreach ($sched['warnings'] as $w)<span class="d-block text-warning">{{ $w }}</span>@endforeach
+                                        @else
+                                            <span class="text-body-secondary">{{ __('budgets.import.schedule_none') }}</span>
+                                        @endif
+                                    </dd>
                                 </dl>
                                 <div class="row g-2 mb-2">
                                     <div class="col-sm-6"><div class="oc-kpi-mini"><div class="small text-body-secondary">{{ __('budgets.computed_total') }}</div><div class="fs-5 fw-bold">{{ $money($b['computed_total']) }}</div></div></div>

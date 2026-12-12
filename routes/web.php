@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Activities\ActivityController;
+use App\Http\Controllers\Attachments\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -7,32 +9,31 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Budgets\BudgetImportController;
 use App\Http\Controllers\Budgets\BudgetInputQuotationController;
-use App\Http\Controllers\Schedule\ScheduleController;
-use App\Http\Controllers\Schedule\BaselineController;
-use App\Http\Controllers\Measurements\MeasurementController;
-use App\Http\Controllers\DailyLogs\DailyLogController;
-use App\Http\Controllers\Reports\ClientReportController;
-use App\Http\Controllers\Costs\ExpenseController;
+use App\Http\Controllers\Budgets\CompositionController;
 use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Catalog\CatalogSetupController;
+use App\Http\Controllers\Costs\ExpenseController;
+use App\Http\Controllers\DailyLogs\DailyLogController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\Quotations\ProposalController;
-use App\Http\Controllers\Notifications\NotificationController;
-use App\Http\Controllers\Quotations\QuotationController;
-use App\Http\Controllers\Reports\ReportController;
-use App\Http\Controllers\Suppliers\SupplierController;
-use App\Models\CatalogItem;
-use App\Http\Controllers\Activities\ActivityController;
-use App\Http\Controllers\Attachments\AttachmentController;
 use App\Http\Controllers\Issues\IssueController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Measurements\MeasurementController;
+use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Organizations\OrganizationSwitchController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\Projects\ActiveProjectController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\Projects\ProjectMemberController;
+use App\Http\Controllers\Quotations\ProposalController;
+use App\Http\Controllers\Quotations\QuotationController;
+use App\Http\Controllers\Reports\ClientReportController;
+use App\Http\Controllers\Reports\ReportController;
+use App\Http\Controllers\Schedule\BaselineController;
+use App\Http\Controllers\Schedule\ScheduleController;
 use App\Http\Controllers\Settings\SettingsController;
+use App\Http\Controllers\Suppliers\SupplierController;
 use App\Http\Controllers\Users\UserController;
+use App\Models\CatalogItem;
 use Illuminate\Support\Facades\Route;
 
 // Etapa 8: página de apresentação para visitantes; quem já entrou vai direto ao painel
@@ -170,8 +171,17 @@ Route::middleware(['auth', 'auth.session', 'verified'])->group(function () {
         Route::post('/', [BudgetImportController::class, 'upload'])->middleware('throttle:10,1')->name('upload');
         Route::get('/{token}', [BudgetImportController::class, 'review'])->name('review');
         Route::post('/{token}', [BudgetImportController::class, 'confirm'])->middleware('throttle:10,1')->name('confirm');
+        Route::post('/{token}/mapping', [BudgetImportController::class, 'mapping'])->middleware('throttle:20,1')->name('mapping');
     });
 
+    // Composições dos serviços: origem, busca na base, montar, ajustar e restaurar (etapa 9)
+    Route::get('/projects/{project}/budget/compositions', [CompositionController::class, 'index'])->name('budgets.compositions.index');
+    Route::prefix('/projects/{project}/budget/services/{budgetItem}/composition')->name('budgets.compositions.')->group(function () {
+        Route::get('/', [CompositionController::class, 'edit'])->name('edit');
+        Route::post('/reference', [CompositionController::class, 'useReference'])->middleware('throttle:30,1')->name('reference');
+        Route::put('/', [CompositionController::class, 'saveLines'])->middleware('throttle:30,1')->name('save');
+        Route::delete('/', [CompositionController::class, 'restore'])->middleware('throttle:30,1')->name('restore');
+    });
     Route::post('/projects/{project}/budget/inputs/quotation', BudgetInputQuotationController::class)
         ->middleware('throttle:20,1')->name('budgets.inputs.quotation');
     // Cronograma (etapa 4)

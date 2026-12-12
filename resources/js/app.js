@@ -85,6 +85,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Etapa 9: "Adicionar linha" na composição — copia a última linha em branco, com o próximo índice
+    document.querySelectorAll('[data-oc-add-row]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const body = button.closest('form')?.querySelector('[data-oc-rows] tbody');
+            const last = body?.querySelector('[data-oc-row]:last-child');
+            if (!last) return;
+            const next = body.querySelectorAll('[data-oc-row]').length;
+            const row = last.cloneNode(true);
+            row.querySelectorAll('input, select').forEach((field) => {
+                field.name = field.name.replace(/\[\d+\]/, `[${next}]`);
+                field.classList.remove('is-invalid');
+                if (field.tagName === 'INPUT') field.value = '';
+            });
+            body.appendChild(row);
+            row.querySelector('input')?.focus();
+        });
+    });
+
     // Situação "resolvida" exige a resolução (RN-021): mostra o campo só quando faz sentido
     document.querySelectorAll('[data-oc-show-when]').forEach((target) => {
         const [selectId, value] = target.dataset.ocShowWhen.split(':');

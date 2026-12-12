@@ -5,8 +5,9 @@ namespace App\Services\Budgets\Import;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Reader\Exception as ReaderException;
-use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use PhpOffice\PhpSpreadsheet\Reader\IReadFilter;
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
+use PhpOffice\PhpSpreadsheet\RichText\RichText;
 
 /**
  * Abre o Excel e devolve as abas como linhas de valores.
@@ -20,7 +21,7 @@ final class WorkbookLoader
 {
     public const MAX_ROWS = 5000;
 
-    public const MAX_COLUMNS = 26;
+    public const MAX_COLUMNS = 40;
 
     /** @return array<string, list<list<mixed>>> nome da aba => linhas (índice 0 = linha 1 do Excel) */
     public function load(string $path): array
@@ -60,7 +61,7 @@ final class WorkbookLoader
                     continue;
                 }
                 $value = $cell->getDataType() === DataType::TYPE_FORMULA ? $cell->getOldCalculatedValue() : $cell->getValue();
-                if ($value instanceof \PhpOffice\PhpSpreadsheet\RichText\RichText) {
+                if ($value instanceof RichText) {
                     $value = $value->getPlainText();
                 }
                 if ($value === null || $value === '') {

@@ -2,6 +2,8 @@
 
 namespace App\Services\Budgets\Import;
 
+use App\Support\Decimal;
+
 /**
  * Normalização dos valores das células (porte de calccode/modelos/comum.py).
  * Números saem como string, para os cálculos com bcmath (nunca float nos totais).
@@ -32,6 +34,26 @@ final class Cell
         $text = preg_replace('/\s+/u', ' ', $text) ?? $text;
 
         return $text === '' ? null : $text;
+    }
+
+    /** Valor em dinheiro (centavos) ou null se a célula não for número. */
+    public static function money(mixed $value): ?string
+    {
+        $n = self::number($value, 6);
+
+        return $n === null ? null : Decimal::money($n);
+    }
+
+    /** Número de item ("4.1.2"; aceita vírgula e "1.0" = "1") ou null se a célula não for um número de item. */
+    public static function itemNumber(mixed $value): ?string
+    {
+        $text = self::text($value);
+        if ($text === null) {
+            return null;
+        }
+        $text = str_replace(',', '.', $text);
+
+        return preg_match('/^\d+(\.\d+)*$/', $text) === 1 ? preg_replace('/^(\d+)\.0$/', '$1', $text) : null;
     }
 
     /** Número da célula como string decimal (até 8 casas, sem zeros sobrando) ou null se não for número. */

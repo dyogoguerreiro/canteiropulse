@@ -11,11 +11,12 @@ class ScheduleView
     public function __construct(
         private readonly GanttChart $gantt,
         private readonly PhysicalFinancial $financial,
+        private readonly EngineerSchedule $engineer,
     ) {}
 
     public function forProject(Project $project, User $user, ?string $view): array
     {
-        $view = $view === 'curve' ? 'curve' : 'gantt';
+        $view = in_array($view, ['curve', 'engineer'], true) ? $view : 'gantt';
         $baseline = $project->baselines()->with('creator:id,name')->first();
         $data = [
             'scheduleView' => $view,
@@ -24,6 +25,10 @@ class ScheduleView
             'hasBudget' => $project->activeBudget()->exists(),
             'scheduleBuilt' => $project->activities()->whereNotNull('budget_item_id')->exists(),
         ];
+
+        if ($view === 'engineer') {
+            return $data + ['engineer' => $this->engineer->forProject($project)];
+        }
 
         if ($view === 'curve') {
             $financial = $this->financial->forProject($project);

@@ -8,7 +8,7 @@ Uso: python scripts/exportar_base_referencia.py [pasta_saida] [UF]
 """
 import csv, os, sys
 
-os.environ.setdefault("IBIAPINA_ENV", "C:/ObraControl/ObraControl/ATUALIZADOR SINAPI/1_PROGRAMA_PYTHON/.env")
+os.environ.setdefault("IBIAPINA_ENV", "C:/ObraControl/ObraControl/OrçaCore/ATUALIZADOR SINAPI/1_PROGRAMA_PYTHON/.env")
 sys.path.insert(0, os.path.expanduser("~/.claude/skills/orc-pav-ibi/scripts"))
 from orc_pav import conectar  # noqa: E402
 

@@ -3,6 +3,7 @@
     <ul class="nav nav-pills oc-tabs">
         <li class="nav-item"><a @class(['nav-link', 'active' => $scheduleView === 'gantt']) href="{{ route('projects.show', [$project, 'tab' => 'schedule']) }}" @if ($scheduleView === 'gantt') aria-current="page" @endif><i class="bi bi-bar-chart-steps me-1" aria-hidden="true"></i>{{ __('schedule.views.gantt') }}</a></li>
         <li class="nav-item"><a @class(['nav-link', 'active' => $scheduleView === 'curve']) href="{{ route('projects.show', [$project, 'tab' => 'schedule', 'view' => 'curve']) }}" @if ($scheduleView === 'curve') aria-current="page" @endif><i class="bi bi-graph-up me-1" aria-hidden="true"></i>{{ __('schedule.views.curve') }}</a></li>
+        <li class="nav-item"><a @class(['nav-link', 'active' => $scheduleView === 'engineer']) href="{{ route('projects.show', [$project, 'tab' => 'schedule', 'view' => 'engineer']) }}" @if ($scheduleView === 'engineer') aria-current="page" @endif><i class="bi bi-table me-1" aria-hidden="true"></i>{{ __('schedule.views.engineer') }}</a></li>
     </ul>
     <div class="d-flex flex-wrap align-items-center gap-2 small">
         @if ($baselineInfo)

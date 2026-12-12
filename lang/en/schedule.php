@@ -50,6 +50,20 @@ return [
     'views' => [
         'gantt' => 'Gantt',
         'curve' => 'Cost schedule',
+        'engineer' => 'Engineer\'s schedule',
+    ],
+    'engineer' => [
+        'title' => 'Engineer\'s physical-financial schedule',
+        'help' => 'Read from the budget spreadsheet (sheet :sheet). It is the reference for planned × actual.',
+        'none' => 'The imported budget did not include a physical-financial schedule.',
+        'period' => ':days days',
+        'stage' => 'Stage',
+        'total' => 'Total',
+        'starts' => 'Period 1 starts at the project start (:date).',
+        'no_start' => 'Enter the project start date to see the dates of each period.',
+        'accumulated' => 'Accumulated',
+        'matches' => 'The schedule total matches the budget total.',
+        'differs' => 'The schedule total (:schedule) differs from the budget total (:budget).',
     ],
     'baseline' => [
         'current' => 'Baseline #:number ":name" of :date',

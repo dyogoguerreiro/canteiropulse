@@ -12,6 +12,13 @@ use App\Support\Decimal;
  * (ORÇAMENTO, ORC_CD, ORC_GERAL...; COMP.UNIT., COMPOSIÇÃO ou arquivo separado).
  *
  * Níveis da estrutura: 1 = etapa, 2 = subetapa, 3 = serviço (linha com código ou unidade).
+ *
+ * Etapa 9 — formatos aceitos (campo "format" de cada orçamento lido):
+ * - office: padrão do escritório (ITEM | FONTE | CÓDIGO | DESCRIÇÃO | UNID. | QUANT. | S/ BDI | C/ BDI | TOTAL);
+ * - analytic: o mesmo cabeçalho com sinônimos (BANCO, UND, VALOR UNIT, COM BDI, TIPO) e os insumos de cada serviço
+ *   logo abaixo dele, em linhas "Composição", "Composição Auxiliar" e "Insumo" (orçamento analítico SINAPI);
+ * - mapped: planilha própria, com as colunas indicadas pelo usuário (readSheets com $mapping).
+ * O cronograma físico-financeiro do engenheiro, quando existe, é lido por EngineerScheduleReader.
  */
 final class BudgetWorkbookReader
 {
@@ -26,12 +33,29 @@ final class BudgetWorkbookReader
     /** Diferença aceita entre a soma dos serviços e o TOTAL GERAL do Excel (arredondamentos por item). */
     public const TOTAL_TOLERANCE = '0.10';
 
-    public function __construct(private readonly WorkbookLoader $loader) {}
+    /** Campos que o usuário pode indicar numa planilha própria (etapa 9). */
+    public const FIELDS = ['number', 'source', 'code', 'description', 'unit', 'quantity', 'unit_cost', 'unit_price', 'total'];
+
+    /** Linhas de preview de cada aba, mostradas no passo "indicar as colunas". */
+    public const PREVIEW_ROWS = 15;
+
+    private const ANALYTIC_ROWS = ['COMPOSICAO', 'COMPOSICAO AUXILIAR', 'INSUMO'];
+
+    public function __construct(
+        private readonly WorkbookLoader $loader,
+        private readonly EngineerScheduleReader $schedules,
+    ) {}
 
     /**
-     * @return array{budgets: list<array>, compositions: list<array>, warnings: list<string>}
+     * @return array{budgets: list<array>, compositions: list<array>, schedules: list<array>, warnings: list<string>}
      */
     public function read(string $budgetPath, ?string $compositionsPath = null): array
+    {
+        return $this->readSheets($this->loadSheets($budgetPath, $compositionsPath));
+    }
+
+    /** @return array<string, list<list<mixed>>> abas do orçamento e, com prefixo, as do arquivo de composições */
+    public function loadSheets(string $budgetPath, ?string $compositionsPath = null): array
     {
         $sheets = $this->loader->load($budgetPath);
         if ($compositionsPath !== null) {
@@ -40,11 +64,32 @@ final class BudgetWorkbookReader
             }
         }
 
+        return $sheets;
+    }
+
+    /**
+     * Lê as abas já carregadas. Com $mapping (planilha própria), a aba indicada é lida com as colunas indicadas.
+     *
+     * @param  array{sheet: string, header_row: int, columns: array<string, int>}|null  $mapping  header_row começa em 1
+     */
+    public function readSheets(array $sheets, ?array $mapping = null): array
+    {
         $budgets = [];
         $compositions = [];
+        $schedules = [];
         $warnings = [];
         foreach ($sheets as $name => $rows) {
-            if ($this->findBudgetHeader($rows) !== null) {
+            $name = (string) $name;
+            if ($mapping !== null && $mapping['sheet'] === $name) {
+                $budget = $this->readBudget($name, $rows, [$mapping['header_row'] - 1, $mapping['columns']], 'mapped');
+                if (array_filter($budget['items'], fn ($i) => $i['level'] === 3 && $i['total'] !== null) !== []) {
+                    $budgets[] = $budget;
+                } else {
+                    $warnings[] = __('budgets.import.mapping_no_services');
+                }
+            } elseif (($schedule = $this->schedules->read($name, $rows)) !== null) {
+                $schedules[] = $schedule;
+            } elseif ($mapping === null && $this->findBudgetHeader($rows) !== null) {
                 $budget = $this->readBudget($name, $rows);
                 // Só conta como orçamento a aba com TOTAL GERAL e serviços com valor
                 // (ADM e QUANT.RESUMO têm o mesmo cabeçalho, mas não são o orçamento).
@@ -60,11 +105,68 @@ final class BudgetWorkbookReader
         if ($budgets === []) {
             $warnings[] = __('budgets.import.no_budget_sheet');
         }
-        if ($compositions === []) {
+        $analytic = array_filter($budgets, fn ($b) => $b['compositions'] !== []);
+        if ($compositions === [] && $analytic === [] && $budgets !== []) {
             $warnings[] = __('budgets.import.no_compositions');
         }
 
-        return ['budgets' => $budgets, 'compositions' => $compositions, 'warnings' => $warnings];
+        return ['budgets' => $budgets, 'compositions' => $compositions, 'schedules' => $schedules, 'warnings' => $warnings];
+    }
+
+    /**
+     * Linha do cabeçalho de um mapeamento salvo nesta aba (mesmos textos, nas mesmas colunas), ou null.
+     *
+     * @param  list<string>  $header  textos normalizados, por coluna
+     */
+    public function findSavedHeader(array $rows, array $header): ?int
+    {
+        $header = $this->trimRight($header);
+        foreach (array_slice($rows, 0, 80) as $i => $line) {
+            if ($header !== [] && $this->trimRight(array_map([Cell::class, 'norm'], $line)) === $header) {
+                return $i + 1;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<string> textos normalizados da linha (1 = primeira), para guardar no mapeamento */
+    public function headerTexts(array $rows, int $headerRow): array
+    {
+        return $this->trimRight(array_map([Cell::class, 'norm'], $rows[$headerRow - 1] ?? []));
+    }
+
+    private function trimRight(array $texts): array
+    {
+        while ($texts !== [] && end($texts) === '') {
+            array_pop($texts);
+        }
+
+        return array_values($texts);
+    }
+
+    /** @return array<string, list<array{row: int, cells: list<string>}>> primeiras linhas preenchidas de cada aba */
+    public function previews(array $sheets): array
+    {
+        $previews = [];
+        foreach ($sheets as $name => $rows) {
+            $lines = [];
+            foreach ($rows as $i => $line) {
+                $cells = array_map(fn ($v) => mb_substr(Cell::text($v) ?? '', 0, 40), $line);
+                if (array_filter($cells, fn ($c) => $c !== '') === []) {
+                    continue;
+                }
+                $lines[] = ['row' => $i + 1, 'cells' => $cells];
+                if (count($lines) >= self::PREVIEW_ROWS) {
+                    break;
+                }
+            }
+            if ($lines !== []) {
+                $previews[(string) $name] = $lines;
+            }
+        }
+
+        return $previews;
     }
 
     // ------------------------------------------------------------------ orçamento
@@ -74,20 +176,23 @@ final class BudgetWorkbookReader
     {
         foreach (array_slice($rows, 0, 80) as $i => $line) {
             $texts = array_map([Cell::class, 'norm'], $line);
-            if (! in_array('ITEM', $texts, true) || ! $this->any($texts, 'DESCRI') || ! $this->any($texts, 'UNID')) {
+            if (! in_array('ITEM', $texts, true) || ! $this->any($texts, 'DESCRI') || array_filter($texts, $this->isUnitHeader(...)) === []) {
                 continue;
             }
             $col = [];
             foreach ($texts as $j => $t) {
+                // A ordem importa: "VALOR UNIT COM BDI" é c/ BDI antes de ser "VALOR UNIT"
                 match (true) {
                     $t === 'ITEM' => $col['number'] ??= $j,
-                    $t === 'FONTE' => $col['source'] ??= $j,
-                    str_starts_with($t, 'CODIGO') => $col['code'] ??= $j,
+                    in_array($t, ['FONTE', 'BANCO', 'BASE'], true) => $col['source'] ??= $j,
+                    str_starts_with($t, 'CODIGO') || $t === 'COD.' => $col['code'] ??= $j,
                     str_starts_with($t, 'DESCRI') => $col['description'] ??= $j,
-                    str_starts_with($t, 'UNID') => $col['unit'] ??= $j,
-                    str_starts_with($t, 'QUANT') => $col['quantity'] ??= $j,
-                    str_contains($t, 'S/ BDI') || str_contains($t, 'S/BDI') => $col['unit_cost'] ??= $j,
-                    str_contains($t, 'C/ BDI') || str_contains($t, 'C/BDI') => $col['unit_price'] ??= $j,
+                    $t === 'TIPO' => $col['category'] ??= $j,
+                    $this->isUnitHeader($t) => $col['unit'] ??= $j,
+                    str_starts_with($t, 'QUANT') || str_starts_with($t, 'QTD') => $col['quantity'] ??= $j,
+                    str_contains($t, 'C/ BDI') || str_contains($t, 'C/BDI') || str_contains($t, 'COM BDI') => $col['unit_price'] ??= $j,
+                    str_contains($t, 'S/ BDI') || str_contains($t, 'S/BDI') || str_contains($t, 'SEM BDI')
+                        || preg_match('/^(VALOR|PRECO|CUSTO) UNIT/', $t) === 1 => $col['unit_cost'] ??= $j,
                     str_contains($t, 'TOTAL') => $col['total'] ??= $j,
                     default => null,
                 };
@@ -99,15 +204,57 @@ final class BudgetWorkbookReader
         return null;
     }
 
-    private function readBudget(string $name, array $rows): array
+    private function isUnitHeader(string $text): bool
     {
-        [$start, $col] = $this->findBudgetHeader($rows);
+        return str_starts_with($text, 'UNID') || in_array($text, ['UND', 'UND.', 'UN', 'UN.'], true);
+    }
+
+    /**
+     * Linha do total geral. Formatos reconhecidos: "TOTAL GERAL" na coluna ITEM (as abas ADM têm "TOTAL GERAL S/ BDI"
+     * na descrição e não são o orçamento). Planilha própria: "TOTAL GERAL" em qualquer coluna.
+     */
+    private function isGrandTotal(array $line, ?string $number, bool $mapped): bool
+    {
+        if (! $mapped) {
+            return $number !== null && str_contains(Cell::norm($number), 'TOTAL GERAL');
+        }
+        foreach ($line as $value) {
+            if (is_string($value) && str_starts_with(Cell::norm($value), 'TOTAL GERAL')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Planilha própria: linha de total ou subtotal ("TOTAL", "SUBTOTAL ETAPA 1", "VALOR TOTAL"...) numa linha sem
+     * código nem unidade. Não é item; o ÚLTIMO total da aba vale como total geral quando não há "TOTAL GERAL".
+     */
+    private function isSubtotal(array $line, ?string $code, ?string $unit): bool
+    {
+        if ($code !== null || $unit !== null) {
+            return false;
+        }
+        foreach ($line as $value) {
+            if (is_string($value) && preg_match('/^(SUB)?TOTA(L|IS)\b|^VALOR TOTAL\b/', Cell::norm($value)) === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @param  array{0: int, 1: array<string, int>}|null  $headerAt  linha do cabeçalho (índice 0) e colunas, quando indicados */
+    private function readBudget(string $name, array $rows, ?array $headerAt = null, string $format = 'office'): array
+    {
+        [$start, $col] = $headerAt ?? $this->findBudgetHeader($rows);
         $header = $this->readHeader($rows);
         $budget = [
-            'sheet' => $name, ...$header, 'regime' => $this->regime($header['tables'], $name),
-            'items' => [], 'declared_total' => null, 'computed_total' => '0.00', 'budget_date' => null, 'warnings' => [],
+            'sheet' => $name, 'format' => $format, ...$header, 'regime' => $this->regime($header['tables'], $name),
+            'items' => [], 'compositions' => [], 'declared_total' => null, 'computed_total' => '0.00', 'budget_date' => null, 'warnings' => [],
         ];
-        $byName = $this->regimeByName($name);
+        $byName = self::regimeByName($name);
         if ($byName !== null && $budget['regime'] !== null && $byName !== $budget['regime']) {
             $budget['warnings'][] = __('budgets.import.regime_conflict', ['sheet' => $name, 'header' => $budget['regime'], 'name' => $byName]);
         }
@@ -117,18 +264,49 @@ final class BudgetWorkbookReader
         $subStageIndex = null;    // última subetapa sem número dentro da etapa
         $byNumber = [];           // número => índice, para achar o "pai" de 4.1.2
         $end = count($rows);
+        $lastService = null;      // formato analítico: insumos entram no último serviço
+        $auto = [0, 0];           // sem coluna ITEM: [etapa, serviço] para numerar
+        $lastTotal = null;        // planilha própria: último "TOTAL" visto
 
         for ($i = $start + 1; $i < count($rows); $i++) {
             $line = $rows[$i];
             $number = Cell::text($get($line, 'number'));
-            if ($number !== null && str_contains(Cell::norm($number), 'TOTAL GERAL')) {
-                $budget['declared_total'] = $this->money($get($line, 'total')) ?? $this->lastNumber($line);
+            if ($this->isGrandTotal($line, $number, $format === 'mapped')) {
+                $budget['declared_total'] = Cell::money($get($line, 'total')) ?? $this->lastNumber($line);
                 $end = $i;
                 break;
             }
             $description = Cell::text($get($line, 'description')) ?? '';
             $code = Cell::text($get($line, 'code'));
             $unit = Cell::text($get($line, 'unit'));
+            if ($format === 'mapped' && $this->isSubtotal($line, $code, $unit)
+                && Cell::itemNumber($number) === null) {
+                $lastTotal = Cell::money($get($line, 'total')) ?? $this->lastNumber($line) ?? $lastTotal;
+                $end = $i + 1;
+
+                continue;
+            }
+
+            if ($number !== null && in_array(Cell::norm($number), self::ANALYTIC_ROWS, true)) {
+                if ($lastService !== null) {
+                    $this->analyticRow($budget, $lastService, Cell::norm($number), $line, $get);
+                }
+
+                continue;
+            }
+            if (! isset($col['number'])) {
+                // Planilha própria sem coluna de item: linha com unidade ou código é serviço; com texto só, etapa
+                if ($description === '') {
+                    continue;
+                }
+                if ($code !== null || $unit !== null) {
+                    // Serviço antes da primeira etapa: "0.1", "0.2"... (as etapas começam em 1)
+                    $number = $auto[0].'.'.(++$auto[1]);
+                } else {
+                    $auto = [$auto[0] + 1, 0];
+                    $number = (string) $auto[0];
+                }
+            }
 
             if ($number === null) {
                 // Subtítulo sem número dentro da etapa (só a descrição preenchida)
@@ -145,12 +323,12 @@ final class BudgetWorkbookReader
             }
             if ($code !== null || $unit !== null) {
                 $parent = $this->parentOf($number, $byNumber) ?? $subStageIndex ?? $stageIndex;
-                $index = $this->push($budget, 3, $number, $parent, $description, $i, [
+                $index = $lastService = $this->push($budget, 3, $number, $parent, $description, $i, [
                     'source' => Cell::text($get($line, 'source')), 'code' => $code, 'unit' => $unit,
                     'quantity' => Cell::number($get($line, 'quantity'), 4),
-                    'unit_cost' => $this->money($get($line, 'unit_cost')),
-                    'unit_price' => $this->money($get($line, 'unit_price')),
-                    'total' => $this->money($get($line, 'total')),
+                    'unit_cost' => Cell::money($get($line, 'unit_cost')),
+                    'unit_price' => Cell::money($get($line, 'unit_price')),
+                    'total' => Cell::money($get($line, 'total')),
                 ]);
             } elseif (! str_contains($number, '.')) {
                 $index = $stageIndex = $this->push($budget, 1, $number, null, $description, $i);
@@ -170,8 +348,19 @@ final class BudgetWorkbookReader
             }
         }
 
+        $budget['compositions'] = array_values($budget['compositions']);
+        if ($budget['compositions'] !== []) {
+            $budget['format'] = 'analytic';
+        }
         $services = array_filter($budget['items'], fn ($item) => $item['level'] === 3);
         $budget['computed_total'] = Decimal::money(Decimal::sum(array_map(fn ($s) => $s['total'] ?? '0', $services)));
+        if ($format === 'mapped' && $budget['declared_total'] === null) {
+            // Planilha própria: vale o último "TOTAL"; sem nenhum, a soma dos serviços, com aviso
+            $budget['declared_total'] = $lastTotal ?? ($services !== [] ? $budget['computed_total'] : null);
+            if ($lastTotal === null && $services !== []) {
+                $budget['warnings'][] = __('budgets.import.no_grand_total', ['sheet' => $name]);
+            }
+        }
         if ($services === []) {
             $budget['warnings'][] = __('budgets.import.no_services', ['sheet' => $name]);
         }
@@ -180,12 +369,37 @@ final class BudgetWorkbookReader
         }
         if ($budget['declared_total'] === null) {
             $budget['warnings'][] = __('budgets.import.no_grand_total', ['sheet' => $name]);
-        } elseif (bccomp(Decimal::sub($budget['computed_total'], $budget['declared_total']), self::TOTAL_TOLERANCE, 2) > 0
-            || bccomp(Decimal::sub($budget['declared_total'], $budget['computed_total']), self::TOTAL_TOLERANCE, 2) > 0) {
+        } elseif (! Decimal::near($budget['computed_total'], $budget['declared_total'], self::TOTAL_TOLERANCE)) {
             $budget['warnings'][] = __('budgets.import.total_mismatch', ['sheet' => $name]);
         }
 
         return $budget;
+    }
+
+    /**
+     * Formato analítico: "Composição" (o próprio serviço) é ignorada; "Composição Auxiliar" vira insumo do tipo
+     * serviço (a destrinchagem abre pela base); "Insumo" vira insumo com a categoria da coluna TIPO.
+     */
+    private function analyticRow(array &$budget, int $serviceIndex, string $kind, array $line, \Closure $get): void
+    {
+        $service = $budget['items'][$serviceIndex];
+        $code = Cell::text($get($line, 'code'));
+        if ($kind === 'COMPOSICAO' && Cell::norm($code) === Cell::norm($service['code'])) {
+            return;
+        }
+        $budget['compositions'][$serviceIndex] ??= [
+            'sheet' => $budget['sheet'], 'number' => $service['number'], 'code' => $service['code'] ?? '-',
+            'description' => $service['description'], 'unit' => $service['unit'], 'source' => $service['source'],
+            'unit_cost' => $service['unit_cost'] !== null ? bcadd($service['unit_cost'], '0', 4) : null,
+            'excel_row' => $service['excel_row'], 'items' => [],
+        ];
+        $budget['compositions'][$serviceIndex]['items'][] = [
+            'category' => $kind === 'INSUMO' ? Cell::text($get($line, 'category')) : 'Serviço',
+            'source' => Cell::text($get($line, 'source')), 'code' => $code ?? '-',
+            'description' => Cell::text($get($line, 'description')) ?? '', 'unit' => Cell::text($get($line, 'unit')),
+            'coefficient' => Cell::number($get($line, 'quantity'), 7),
+            'unit_price' => Cell::number($get($line, 'unit_cost'), 4), 'total' => Cell::number($get($line, 'total'), 4),
+        ];
     }
 
     private function push(array &$budget, int $level, ?string $number, ?int $parent, string $description, int $row, array $extra = []): int
@@ -281,11 +495,12 @@ final class BudgetWorkbookReader
         if (count($regimes) === 1) {
             return $regimes[0];
         }
-        return $this->regimeByName($sheet) ?? ($regimes[0] ?? null);
+
+        return self::regimeByName($sheet) ?? ($regimes[0] ?? null);
     }
 
     /** ORC_SD / N_DES / ONERADA = onerada; ORC_CD / DESONERADA = desonerada. */
-    private function regimeByName(string $sheet): ?string
+    public static function regimeByName(string $sheet): ?string
     {
         $name = Cell::norm($sheet);
 
@@ -418,13 +633,6 @@ final class BudgetWorkbookReader
         }
 
         return false;
-    }
-
-    private function money(mixed $value): ?string
-    {
-        $n = Cell::number($value, 6);
-
-        return $n === null ? null : Decimal::money($n);
     }
 
     private function lastNumber(array $line, int $scale = 2): ?string
