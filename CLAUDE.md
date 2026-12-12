@@ -19,6 +19,12 @@ Nasceu como cópia do ObraControl (TCC) em 11/12/2026; a pasta do ObraControl fo
 - Calendário: **trabalho de segunda a sexta** (sem sábado); durações em dias úteis.
 - O cronograma físico-financeiro que vem no Excel do orçamento (aba CRONOGRAMA/CRONO_*, etapa × períodos de 30 dias) é o **cronograma do engenheiro responsável**, a referência do previsto × realizado.
 
+## Decisões do produto (usuário, 12/12/2026 — Fase 1 do ecossistema, prompt em docs/PROMPT_Fase1_ecossistema.md)
+- Contas do programa: **GitHub e Supabase já criadas** (o usuário faz o login; Claude não cria contas). Publicação liberada ao fim da Fase 1.
+- Hospedagem: **Render (plano gratuito, Docker) + Supabase gratuito** (PostgreSQL e arquivos). Sem cartão, sem plano pago.
+- IA: **vínculo com o Claude pela assinatura do próprio usuário**, sem API paga: o CanteiroPulse expõe um **servidor MCP remoto com OAuth** (ferramentas só de leitura e sugestão, respeitando as permissões do usuário). Cada usuário conecta como conector personalizado no claude.ai / Claude Desktop / Claude Code. A assinatura não pode ser usada como API dentro do servidor. A IA nunca aprova, altera orçamento/cronograma nem mexe em dinheiro sem ação humana.
+- Continua valendo: planejamento da obra como um todo (sem localização/frentes por ambiente).
+
 ## Fontes da verdade
 1. `docs/ESTUDO_CanteiroPulse_v1.md` (seções 5 e 8: módulos e etapas).
 2. `docs/ERS-001.md` (cópia local, herdada do ObraControl) para os módulos herdados (RF/RN/CA continuam valendo para eles).
