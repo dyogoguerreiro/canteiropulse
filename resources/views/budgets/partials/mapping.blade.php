@@ -46,7 +46,7 @@
     </form>
 
     @foreach ($result['previews'] as $name => $rows)
-        <details class="mt-3">
+        <details class="mt-3" @if ($loop->first) open @endif>
             <summary class="small">{{ __('budgets.mapping.preview', ['sheet' => $name]) }}</summary>
             <div class="table-responsive mt-2">
                 <table class="table oc-table table-sm small">
