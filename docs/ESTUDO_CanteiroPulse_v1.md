@@ -194,12 +194,12 @@ Gantt, curva S, medições e diário de obra
 | 7 | Diário de obra no celular (PWA, offline) | Diário salvo sem internet sobe sozinho depois |
 | 8 | Site de marketing, cadastro (local), relatório do cliente e alertas | Site no seu PC, aprovado por você |
 
-**Etapas 9 a 14 (12/12/2026): controle dia a dia da obra como um todo** (sem separar por ambiente; trabalho de segunda a sexta).
+**Etapas 9 a 14 (12/12/2026): controle dia a dia da obra como um todo** (sem separar por ambiente; cronograma em dias corridos e meses; produtividade pelos dias trabalhados).
 
 | Etapa | Entrega | Situação |
 | --- | --- | --- |
 | 9 | Importador flexível (analítico SINAPI, planilha própria com mapeamento salvo, empreitada), composição faltante (base por código ou descrição, manual, ajustada, com origem) e cronograma do engenheiro lido do Excel | Concluída em 12/12/2026 |
-| 10 | Recursos da obra inteira (materiais, horas por função, equipamentos) e calendário (seg–sex, h/dia, feriados; dias úteis) | A fazer |
+| 10 | Recursos da obra inteira (materiais, horas por função, equipamentos) e prazo em meses corridos com metas mensais de produção | A fazer |
 | 11 | Empresas executoras e equipes por função; duração pela função que limita; caminho crítico e histograma | A fazer |
 | 12 | Compras no tempo e valor previsto de cada medição (comparado ao cronograma do engenheiro) | A fazer |
 | 13 | Diário com produção por serviço (pessoas por função, horas), aprovado pelo engenheiro | A fazer |

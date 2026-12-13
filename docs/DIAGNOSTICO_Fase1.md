@@ -24,7 +24,7 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe.
 | 3 | Clientes | ❌ | Cliente é texto dentro da obra; falta cadastro de clientes |
 | 4 | Obras | 🟡 | Faltam contratante/contratada, engenheiro, fiscal, conclusão real, valor contratado, tipo, área, nº de unidades, documentos por tipo |
 | 5 | Orçamento importado | ✅ | XLSX (3 formatos + mapeamento), revisões, composições com origem. Faltam CSV e importação estruturada (JSON do OrçaCore); PDF fica como limitação documentada |
-| 6 | Planejamento físico | 🟡 | Gantt SVG, dependências T→I, linha de base; faltam calendário seg–sex, caminho crítico, folgas, marcos, reprogramação e comparação base × atual, Gantt com arrastar |
+| 6 | Planejamento físico | 🟡 | Gantt SVG, dependências T→I, linha de base; faltam prazo em meses, caminho crítico, folgas, marcos, reprogramação e comparação base × atual, Gantt com arrastar |
 | 7 | Planejamento financeiro | 🟡 | Físico-financeiro e curva S existem; falta desembolso previsto (compras/contratos no tempo) |
 | 8 | Cronograma físico-financeiro | ✅ | Interno + cronograma do engenheiro (etapa 9) |
 | 9 | Materiais | 🟡 | Lista consolidada de insumos e cotação; faltam necessidade por semana/mês, perdas, estoque, recebido/consumido, data de compra, alertas |
@@ -55,7 +55,7 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe.
 4. **Supabase expõe o schema `public` pela API REST:** qualquer tabela sem RLS fica legível com a chave pública do projeto. Todas as tabelas precisam ter **RLS ligada**, sem política para `anon`/`authenticated`, e o Laravel deve entrar com um papel próprio.
 5. **RLS de verdade (isolamento no banco):** hoje o isolamento fica na aplicação. Plano: papel `canteiropulse_app` sem BYPASSRLS, `set_config('app.organization_id', …)` por requisição e políticas `organization_id = current_setting(...)` nas tabelas da empresa. É a segunda camada de proteção.
 6. **Conexão:** a conexão direta do Supabase é IPv6. No Render, usar o pooler (Supavisor) no modo sessão, porta 5432. O modo transação, porta 6543, não aceita `set_config` por requisição sem cuidados.
-7. **Calendário:** o cronograma ainda conta dias corridos; a decisão é segunda a sexta (etapa 10).
+7. **Calendário:** decisão final do usuário: o cronograma continua em dias corridos, com prazo em meses. A produção é conferida mês a mês contra a meta, e a produtividade real conta só os dias trabalhados, lidos do diário (etapas 10 e 13).
 8. **Dados de demonstração:** os seeders criam a empresa demo, mas não há marca visível "DEMONSTRAÇÃO". Em produção, os seeders demo não podem rodar.
 9. **Limites do gratuito** (conferir no dia da publicação):
    - Render: o serviço dorme após cerca de 15 minutos sem uso, com cerca de 30 a 60 s para acordar, e tem cerca de 750 h por mês.
@@ -69,7 +69,7 @@ As etapas 10 a 14 já planejadas continuam, e ganham os módulos novos. Ordem pe
 | Etapa | Entrega | Módulos |
 |---|---|---|
 | **P1 — Publicação base** | Dockerfile, configuração de produção, Supabase (banco, Storage S3, RLS e papel próprio), Render, GitHub (README, `.env.example`, auditoria de segredos), e-mail de saída gratuito, agendador externo, faixa "DEMONSTRAÇÃO". URL pública testada | Infra, 26 |
-| **10 — Recursos e calendário** | Calendário seg–sex, feriados, h/dia; materiais, horas por função e equipamentos da obra no tempo (semana/mês) | 6, 9, 10, 11 |
+| **10 — Recursos e calendário** | Prazo em meses corridos e metas mensais de produção; h/dia; materiais, horas por função e equipamentos da obra no tempo (semana/mês) | 6, 9, 10, 11 |
 | **11 — Equipes, caminho crítico** | Funções, equipes, terceirizadas; duração pela função que limita; caminho crítico, folgas, marcos, reprogramação, base × atual; histograma | 6, 10, 20 |
 | **12 — Compras, estoque e contratos** | Solicitação → aprovação → pedido → recebimento (nota fiscal) → estoque → consumo/transferência; contratos e aditivos; comprometido e contas a pagar | 7, 13, 18, 19 |
 | **13 — Diário com produção** | Produção por serviço (pessoas por função, horas), rascunho → revisão → aprovado pelo engenheiro, relatório fotográfico em PDF | 14, 15, 17 |

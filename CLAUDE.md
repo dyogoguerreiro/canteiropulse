@@ -16,7 +16,7 @@ Nasceu como cópia do ObraControl (TCC) em 11/12/2026; a pasta do ObraControl fo
 - **O planejamento é da obra como um todo:** etapa → serviço. **Não** separar por ambiente/local (bloco, pavimento, cômodo).
 - Empreitada sem horas: horas estimadas pela produtividade da composição SEINFRA/SINAPI equivalente (o engenheiro pode trocar).
 - Produção do diário: o mestre lança e o engenheiro aprova; só o aprovado entra no avanço e na produtividade.
-- Calendário: **trabalho de segunda a sexta** (sem sábado); durações em dias úteis.
+- Calendário (corrigido pelo usuário em 12/12/2026): cronograma em **dias corridos e meses** (prazo de 12 meses a partir de dezembro termina em dezembro do ano seguinte). A produção é medida mês a mês contra a meta do cronograma; a produtividade real usa só os **dias efetivamente trabalhados** (diário), porque feriados, chuva e paradas não contam.
 - O cronograma físico-financeiro que vem no Excel do orçamento (aba CRONOGRAMA/CRONO_*, etapa × períodos de 30 dias) é o **cronograma do engenheiro responsável**, a referência do previsto × realizado.
 
 ## Decisões do produto (usuário, 12/12/2026 — Fase 1 do ecossistema, prompt em docs/PROMPT_Fase1_ecossistema.md)
