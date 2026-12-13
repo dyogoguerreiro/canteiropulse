@@ -22,6 +22,7 @@ Nasceu como cópia do ObraControl (TCC) em 11/12/2026; a pasta do ObraControl fo
 ## Decisões do produto (usuário, 12/12/2026 — Fase 1 do ecossistema, prompt em docs/PROMPT_Fase1_ecossistema.md)
 - Contas do programa: **GitHub e Supabase já criadas** (o usuário faz o login; Claude não cria contas). Publicação liberada ao fim da Fase 1.
 - Hospedagem: **Render (plano gratuito, Docker) + Supabase gratuito** (PostgreSQL e arquivos). Sem cartão, sem plano pago.
+- Região: **Supabase em São Paulo** (decisão do usuário, ciente da latência); Render em Virginia (EUA leste, sem região no Brasil). Compensar com poucas consultas por página (eager loading, cache) e medir o tempo das páginas após o deploy; se ficar lento, a alternativa é o Oracle Cloud sempre grátis em São Paulo (pede cartão só para verificar).
 - IA: **vínculo com o Claude pela assinatura do próprio usuário**, sem API paga: o CanteiroPulse expõe um **servidor MCP remoto com OAuth** (ferramentas só de leitura e sugestão, respeitando as permissões do usuário). Cada usuário conecta como conector personalizado no claude.ai / Claude Desktop / Claude Code. A assinatura não pode ser usada como API dentro do servidor. A IA nunca aprova, altera orçamento/cronograma nem mexe em dinheiro sem ação humana.
 - Continua valendo: planejamento da obra como um todo (sem localização/frentes por ambiente).
 
