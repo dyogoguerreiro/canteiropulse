@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Token da rota /cron/daily (agendador externo). Vazio = rota desligada.
+    'cron' => [
+        'token' => env('CRON_TOKEN', ''),
+    ],
+
 ];

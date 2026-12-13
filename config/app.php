@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Ambiente de demonstração: mostra a faixa "DEMONSTRAÇÃO" (dados de exemplo, não reais)
+    'demo' => (bool) env('APP_DEMO', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

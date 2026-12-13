@@ -39,7 +39,7 @@ class SettingsController extends Controller
             $old = $settings['logo'] ?? null;
             $settings['logo'] = $attachments->storeImage($request->file('logo'), 'organizations/'.$organization->id.'/logo');
             if ($old) {
-                Storage::disk('local')->delete($old);
+                Storage::disk(config('filesystems.files'))->delete($old);
             }
         }
 
@@ -58,9 +58,9 @@ class SettingsController extends Controller
     public function logo(): StreamedResponse
     {
         $path = $this->current->get()->setting('logo');
-        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        abort_unless($path && Storage::disk(config('filesystems.files'))->exists($path), 404);
 
-        return Storage::disk('local')->response($path, null, ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=3600']);
+        return Storage::disk(config('filesystems.files'))->response($path, null, ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=3600']);
     }
 
     /** RF-137: matriz de permissões de cada papel. */

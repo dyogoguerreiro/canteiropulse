@@ -15,6 +15,10 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Disco dos arquivos permanentes (anexos, fotos, logo). Local no desenvolvimento;
+    // em produção "s3" (Supabase Storage), porque o disco do Render é apagado a cada reinício.
+    'files' => env('FILES_DISK', 'local'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

@@ -1,0 +1,20 @@
+# Tarefas diárias do CanteiroPulse (o Render gratuito não tem cron).
+# 10:00 UTC = 07:00 em Brasília. Também evita que o projeto do Supabase pause por inatividade.
+name: Tarefas diárias
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  diarias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Acorda o servidor e roda os alertas
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 20 --retry-all-errors -o /dev/null "$APP_URL/up"
+          curl -fsS --retry 3 --retry-delay 10 -X POST -H "X-Cron-Token: $CRON_TOKEN" "$APP_URL/cron/daily"

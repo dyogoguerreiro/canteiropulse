@@ -61,4 +61,5 @@ return [
     'deactivate' => 'Deactivate',
     'yes' => 'Yes',
     'no' => 'No',
+    'demo_banner' => 'DEMO — sample data, do not use for real projects',
 ];

@@ -10,6 +10,9 @@
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
 <body>
+@if (config('app.demo'))
+    <div class="oc-demo-banner" role="note">{{ __('app.demo_banner') }}</div>
+@endif
 <main class="oc-auth d-flex flex-column align-items-center justify-content-center p-3 py-5">
     <a href="{{ route('login') }}" class="oc-brand text-center text-decoration-none mb-2">
         <div class="oc-brand__name fs-2"><i class="bi bi-bricks oc-brand__mark" aria-hidden="true"></i> CanteiroPulse</div>

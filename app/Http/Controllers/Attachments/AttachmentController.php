@@ -41,7 +41,7 @@ class AttachmentController extends Controller
     public function show(Attachment $attachment, AuditLogger $audit): StreamedResponse
     {
         $this->authorize('view', $attachment);
-        abort_unless(Storage::disk('local')->exists($attachment->path), 404);
+        abort_unless(Storage::disk(config('filesystems.files'))->exists($attachment->path), 404);
 
         if (! $attachment->isImage()) {
             $audit->log('attachment.downloaded', $attachment);
@@ -49,7 +49,7 @@ class AttachmentController extends Controller
 
         $disposition = $attachment->isImage() ? 'inline' : 'attachment';
 
-        return Storage::disk('local')->response($attachment->path, $attachment->original_name, [
+        return Storage::disk(config('filesystems.files'))->response($attachment->path, $attachment->original_name, [
             'Content-Type' => $attachment->mime,
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, max-age=600',

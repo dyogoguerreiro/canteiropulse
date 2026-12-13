@@ -13,6 +13,7 @@ use App\Http\Controllers\Budgets\CompositionController;
 use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Catalog\CatalogSetupController;
 use App\Http\Controllers\Costs\ExpenseController;
+use App\Http\Controllers\CronController;
 use App\Http\Controllers\DailyLogs\DailyLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Issues\IssueController;
@@ -38,6 +39,9 @@ use Illuminate\Support\Facades\Route;
 
 // Etapa 8: página de apresentação para visitantes; quem já entrou vai direto ao painel
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('site.home'))->name('home');
+
+// Agendador externo (sem cron no Render gratuito): token no cabeçalho, limite de chamadas
+Route::post('/cron/daily', CronController::class)->middleware('throttle:6,1')->name('cron.daily');
 
 // {catalogItem} carrega Material ou Service conforme o {kind} da URL; o filtro global garante a empresa
 Route::bind('catalogItem', fn (string $value, $route) => CatalogItem::classFor($route->parameter('kind'))::findOrFail((int) $value));

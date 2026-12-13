@@ -513,3 +513,15 @@ $oc-sidebar-collapsed: 5rem;
 .oc-site__step { display: inline-flex; width: 1.75rem; height: 1.75rem; align-items: center; justify-content: center; border-radius: 50%; background: var(--oc-accent); color: #fff; font-weight: 700; font-size: .85rem; }
 .oc-site__feature { background: var(--oc-surface); border: 1px solid var(--oc-border); }
 .oc-gantt__name { min-width: 14rem; max-width: 20rem; font-size: .875rem; }
+
+// Faixa do ambiente de demonstração (APP_DEMO=true)
+.oc-demo-banner {
+  background: #f59e0b;
+  color: #0b1220;
+  font-weight: 600;
+  font-size: .85rem;
+  text-align: center;
+  padding: .35rem 1rem;
+  position: relative;
+  z-index: 1080;
+}

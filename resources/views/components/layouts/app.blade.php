@@ -14,6 +14,9 @@
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
 <body>
+@if (config('app.demo'))
+    <div class="oc-demo-banner" role="note">{{ __('app.demo_banner') }}</div>
+@endif
 <a class="visually-hidden-focusable position-absolute m-2 btn btn-primary" href="#oc-content">{{ __('app.skip_to_content') }}</a>
 
 <div class="oc-shell">

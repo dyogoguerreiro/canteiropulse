@@ -5,12 +5,14 @@ namespace App\Providers;
 use App\Listeners\AuthEventSubscriber;
 use App\Models;
 use App\Services\Organizations\CurrentOrganization;
+use App\Support\RowLevelSecurity;
 use App\View\Composers\AppLayoutComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Illuminate\Pagination\Paginator;
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -28,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // RLS em toda tabela nova ao fim de cada migrate (API REST do Supabase não lê nada)
+        Event::listen(MigrationsEnded::class, fn () => RowLevelSecurity::enableAll());
+
         // Senha forte (OWASP A07). "uncompromised" consulta a base Have I Been Pwned enviando só
         // os 5 primeiros caracteres do hash; fica desligado nos testes para não depender da internet.
         Password::defaults(function () {

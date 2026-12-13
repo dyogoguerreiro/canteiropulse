@@ -52,7 +52,7 @@ class AttachmentService
         }
 
         $path = 'organizations/'.$this->current->id().'/'.Str::uuid().'.'.self::ALLOWED[$mime];
-        Storage::disk('local')->put($path, $contents);
+        Storage::disk(config('filesystems.files'))->put($path, $contents);
 
         /** @var Attachment $attachment */
         $attachment = $owner->attachments()->create([
@@ -78,7 +78,7 @@ class AttachmentService
 
     public function delete(Attachment $attachment): void
     {
-        Storage::disk('local')->delete($attachment->path);
+        Storage::disk(config('filesystems.files'))->delete($attachment->path);
         $attachment->delete();
         $this->audit->log('attachment.deleted', $attachment, old: ['name' => $attachment->original_name]);
     }
@@ -92,7 +92,7 @@ class AttachmentService
             throw ValidationException::withMessages(['logo' => __('attachments.invalid')]);
         }
         $path = $directory.'/'.Str::uuid().'.'.self::ALLOWED[$mime];
-        Storage::disk('local')->put($path, $this->reencodeImage($raw, $mime));
+        Storage::disk(config('filesystems.files'))->put($path, $this->reencodeImage($raw, $mime));
 
         return $path;
     }

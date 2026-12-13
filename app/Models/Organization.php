@@ -49,10 +49,10 @@ class Organization extends Model
     public function logoDataUri(): ?string
     {
         $path = $this->setting('logo');
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        if (! $path || ! Storage::disk(config('filesystems.files'))->exists($path)) {
             return null;
         }
 
-        return 'data:'.Storage::disk('local')->mimeType($path).';base64,'.base64_encode(Storage::disk('local')->get($path));
+        return 'data:'.Storage::disk(config('filesystems.files'))->mimeType($path).';base64,'.base64_encode(Storage::disk(config('filesystems.files'))->get($path));
     }
 }

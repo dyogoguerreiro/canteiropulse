@@ -23,6 +23,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Cabeçalhos de segurança em todas as respostas (OWASP A05)
         $middleware->append(SecurityHeaders::class);
 
+        // Render entrega a requisição por um proxy com HTTPS: confiar nele para gerar URLs https e o IP real
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
+
+        // Agendador externo (GitHub Actions) chama esta rota com token, sem sessão nem CSRF
+        $middleware->validateCsrfTokens(except: ['cron/daily']);
+
         // Ordem: usuário ativo -> empresa atual -> idioma (o idioma pode depender da empresa)
         $middleware->web(append: [
             EnsureUserIsActive::class,

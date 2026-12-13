@@ -1,106 +1,57 @@
-# Publicação do ObraControl em produção
+# Publicação do CanteiroPulse (Render + Supabase, planos gratuitos)
 
-Este guia lista o que é preciso para colocar o sistema no ar. A publicação depende de uma conta
-de hospedagem do responsável pelo projeto, por isso ela ainda não foi feita. A regra do projeto é
-**custo zero**: antes de criar qualquer conta, confira se o plano é mesmo gratuito e se não pede
-cartão com cobrança automática.
+Arquitetura: navegador → **Render** (Docker, Apache + PHP 8.4, região Virginia) → **Supabase** (PostgreSQL e Storage S3, região São Paulo). Agendador diário: **GitHub Actions** (`.github/workflows/tarefas-diarias.yml`). Segredos só no painel do Render e nos *secrets* do GitHub, nunca no Git.
 
-## 1. O que o servidor precisa ter
+## 1. Supabase (projeto `diailiytsaarejhjxeeh`, São Paulo)
+1. **Senha do banco:** Project Settings → Database → *Reset database password* se não tiver anotado. Guarde num gerenciador de senhas.
+2. **Conexão:** botão **Connect** → aba *Session pooler* (não use a conexão direta, que é só IPv6). Anote:
+   - host, por exemplo `aws-0-sa-east-1.pooler.supabase.com`;
+   - porta `5432`;
+   - usuário `postgres.diailiytsaarejhjxeeh`;
+   - banco `postgres`.
+3. **Arquivos:** Storage → *New bucket* → nome `canteiropulse-files`, **Private** (não público).
+4. **Chaves S3:** Storage → *S3 Configuration* → *New access key*. Anote o *Access key ID* e o *Secret access key*. O segredo aparece uma vez só.
+5. **API REST:** todas as tabelas recebem RLS ligada automaticamente ao fim de cada migrate (`App\Support\RowLevelSecurity`, teste PUB-03). Nada fica legível pela chave anônima.
 
-| Item | Versão ou observação |
-| --- | --- |
-| PHP | 8.3 ou mais novo, com as extensões pdo_pgsql, intl, bcmath, gd, zip, fileinfo, mbstring e openssl |
-| Composer | 2.x |
-| Node.js | só para gerar os arquivos do Vite (`npm run build`); pode rodar na sua máquina, e aí basta enviar `public/build` |
-| PostgreSQL | 16 ou mais novo |
-| Servidor web | Nginx ou Apache com a raiz apontando para a pasta `public/` (nunca para a raiz do projeto) |
-| HTTPS | obrigatório (certificado gratuito do Let's Encrypt) |
-| Cron | uma linha para o agendador do Laravel (item 5) |
-| Disco | gravável em `storage/` e `bootstrap/cache/`; os anexos ficam em `storage/app/private` |
+## 2. Chave da aplicação (APP_KEY)
+No prompt do Claude Code: `! php artisan key:generate --show` → copie o valor `base64:...`. Ele é secreto: vai só no Render.
 
-Caminhos gratuitos que costumam atender (confirme as condições atuais antes de usar):
-uma máquina virtual de nível gratuito de um provedor de nuvem, com PHP e PostgreSQL instalados;
-ou o PHP num serviço e o PostgreSQL num banco gerenciado de plano gratuito.
-Hospedagens que não deixam rodar o Composer nem o cron não servem.
+## 3. E-mail de saída (recuperação de senha, convites)
+Opção gratuita: Gmail do programa com **senha de app**.
+1. Ligue a verificação em duas etapas.
+2. Abra myaccount.google.com → Senhas de app e crie uma.
+3. Configure: `MAIL_HOST=smtp.gmail.com`, `MAIL_USERNAME` = e-mail, `MAIL_PASSWORD` = senha de app, `MAIL_FROM_ADDRESS` = e-mail. Limite de cerca de 500 envios por dia.
 
-## 2. Arquivo `.env` de produção
+## 4. Render
+1. render.com → entrar com o GitHub → **New → Blueprint** → repositório `dyogoguerreiro/canteiropulse`. O Render lê o `render.yaml`.
+2. Preencha as variáveis marcadas como secretas:
+   - `APP_KEY`;
+   - `APP_URL`, por exemplo `https://canteiropulse.onrender.com`;
+   - `DB_HOST`, `DB_USERNAME` e `DB_PASSWORD`;
+   - `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY`;
+   - `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS`.
+3. *Apply*. O primeiro build leva alguns minutos. Ao iniciar, o contêiner roda `migrate --force` sozinho.
+4. Copie o valor gerado de `CRON_TOKEN` (Environment).
 
-Copie o `.env.example` e altere pelo menos isto (o `.env` **nunca** vai para o Git):
+## 5. GitHub (agendador diário)
+Repositório → Settings → Secrets and variables → Actions → *New repository secret*:
+- `APP_URL` = a URL do Render;
+- `CRON_TOKEN` = o valor copiado do Render.
 
-```dotenv
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://seu-dominio
-LOG_LEVEL=warning
+Teste em Actions → "Tarefas diárias" → *Run workflow*.
 
-DB_CONNECTION=pgsql
-DB_HOST=...
-DB_PORT=5432
-DB_DATABASE=obracontrol
-DB_USERNAME=...          # usuário próprio do sistema, sem ser superusuário
-DB_PASSWORD=...          # senha longa e única
+## 6. Base SEINFRA/SINAPI no banco de produção
+O Render gratuito não tem terminal. A importação roda a partir deste computador, apontando para o Supabase só durante o comando, sem gravar a senha em arquivo. Os dados são os CSV de `scripts/exportar_base_referencia.py`, cerca de 50 MB no banco.
 
-SESSION_SECURE_COOKIE=true
-SESSION_ENCRYPT=true
+## 7. Primeiro acesso
+Abra a URL, clique em **Criar conta**, confirme o e-mail e cadastre a empresa. Em produção não há dados de demonstração. Para ter um ambiente de testes, use outro serviço com `APP_DEMO=true`, que exibe a faixa "DEMONSTRAÇÃO".
 
-MAIL_MAILER=smtp         # para os convites e a recuperação de senha chegarem por e-mail
-MAIL_HOST=...
-MAIL_PORT=587
-MAIL_USERNAME=...
-MAIL_PASSWORD=...
-MAIL_FROM_ADDRESS=...
-```
+## Limites do plano gratuito (conferidos em 12/12/2026; revise no painel)
+| Serviço | Limite | Efeito |
+|---|---|---|
+| Render Free | Dorme após ~15 min sem acesso; ~750 h/mês; 512 MB de RAM | Primeiro acesso depois do repouso leva ~30–60 s |
+| Supabase Free | Banco de 500 MB, Storage de 1 GB, pausa após 7 dias sem uso | O agendador diário mantém o projeto ativo; fotos ocupam o Storage |
+| Gmail SMTP | ~500 e-mails/dia | Suficiente para o início |
+| GitHub Actions | 2.000 min/mês em repositório privado | O agendador usa menos de 1 min/dia |
 
-Depois gere a chave: `php artisan key:generate`.
-
-## 3. Instalação
-
-```bash
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build            # ou envie a pasta public/build gerada na sua máquina
-php artisan migrate --force
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-```
-
-**Não rode `db:seed` em produção.** Os seeders criam a empresa e os usuários de demonstração,
-com senha conhecida. A primeira empresa é criada pela tela de cadastro (`/register`).
-
-## 4. Permissões de pastas
-
-O usuário do servidor web precisa gravar em `storage/` e `bootstrap/cache/`. Nenhuma outra pasta
-precisa ser gravável. A pasta `storage/app/private` não pode ficar acessível pela web: os anexos e
-o logotipo só saem pelas rotas do sistema, que conferem a permissão.
-
-## 5. Agendador (avisos de atividade atrasada, RF-144)
-
-Adicione ao cron do servidor:
-
-```cron
-* * * * * cd /caminho/do/projeto && php artisan schedule:run >> /dev/null 2>&1
-```
-
-O comando `obracontrol:notify-overdue` roda todo dia às 7h.
-
-## 6. Conferência depois de publicar
-
-- [ ] `https://seu-dominio/login` abre com cadeado (HTTPS) e `http://` redireciona para `https://`.
-- [ ] Uma página de erro (`/nao-existe`) não mostra detalhes técnicos (`APP_DEBUG=false`).
-- [ ] `https://seu-dominio/.env` e `https://seu-dominio/storage/app/private` respondem 404.
-- [ ] Cadastro de empresa, convite de usuário e recuperação de senha funcionam (o e-mail chega).
-- [ ] O envio de anexo e de logotipo funciona.
-- [ ] Rodar `node scripts/lighthouse.mjs` com `APP_URL=https://seu-dominio` e guardar o resultado em `docs/resultados/`.
-- [ ] Backup diário do banco (`pg_dump`) e da pasta `storage/app/private`.
-
-## 7. Atualizações
-
-```bash
-php artisan down
-git pull
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build
-php artisan migrate --force
-php artisan config:cache && php artisan route:cache && php artisan view:cache
-php artisan up
-```
+Precisa de upgrade quando houver: muitas empresas ao mesmo tempo (RAM), mais de 1 GB de fotos, ou exigência de não haver espera no primeiro acesso.
