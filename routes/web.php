@@ -30,6 +30,7 @@ use App\Http\Controllers\Quotations\QuotationController;
 use App\Http\Controllers\Reports\ClientReportController;
 use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\Schedule\BaselineController;
+use App\Http\Controllers\Schedule\EngineerScheduleController;
 use App\Http\Controllers\Schedule\ScheduleController;
 use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Suppliers\SupplierController;
@@ -192,6 +193,8 @@ Route::middleware(['auth', 'auth.session', 'verified'])->group(function () {
     Route::post('/projects/{project}/schedule/build', [ScheduleController::class, 'build'])->middleware('throttle:10,1')->name('schedule.build');
     Route::post('/projects/{project}/schedule/recalculate', [ScheduleController::class, 'recalculate'])->middleware('throttle:30,1')->name('schedule.recalculate');
     // Linha de base (etapa 5) e medições (etapa 6)
+    Route::get('/projects/{project}/schedule/engineer', [EngineerScheduleController::class, 'edit'])->name('schedule.engineer.edit');
+    Route::put('/projects/{project}/schedule/engineer', [EngineerScheduleController::class, 'update'])->middleware('throttle:30,1')->name('schedule.engineer.update');
     Route::post('/projects/{project}/schedule/baselines', BaselineController::class)->middleware('throttle:10,1')->name('schedule.baselines.store');
     Route::post('/projects/{project}/measurements', [MeasurementController::class, 'store'])->middleware('throttle:10,1')->name('measurements.store');
     Route::get('/measurements/{measurement}', [MeasurementController::class, 'show'])->name('measurements.show');

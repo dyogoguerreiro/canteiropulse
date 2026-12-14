@@ -525,3 +525,18 @@ $oc-sidebar-collapsed: 5rem;
   position: relative;
   z-index: 1080;
 }
+
+// Cronograma do engenheiro editável: grade etapa × mês com colunas fixas à esquerda
+.oc-w-sm { width: 7rem; }
+.oc-grid-wrap { max-height: 70vh; }
+.oc-grid {
+  th, td { vertical-align: middle; }
+  thead th { position: sticky; top: 0; z-index: 2; background: var(--bs-body-bg); }
+  .oc-grid__sticky { position: sticky; left: 0; z-index: 1; background: var(--bs-tertiary-bg); }
+  .oc-grid__desc { left: 3.5rem; min-width: 14rem; max-width: 22rem; white-space: normal; }
+  thead .oc-grid__sticky { z-index: 3; }
+  .oc-grid__cell { min-width: 6.5rem; }
+  .oc-grid__total { min-width: 9.5rem; }
+  .oc-grid__cell input { padding: .15rem .35rem; }
+  .oc-grid__value { font-size: .72rem; min-height: 1em; }
+}

@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * Cronograma físico-financeiro do engenheiro (etapa 9), lido do Excel do orçamento ativo.
- * Período p vai do início da obra + (p − 1) × dias até + p × dias − 1 (dias corridos, como no Excel).
+ * Período p = mês p corrido desde o início da obra (decisão do usuário: prazo em meses de calendário).
  */
 class EngineerSchedule
 {
@@ -31,7 +31,7 @@ class EngineerSchedule
             $accumulated = bcadd($accumulated, $value, 2);
             $periods[] = [
                 'period' => $p, 'value' => $value, 'accumulated' => $accumulated,
-                'start' => $start?->addDays(($p - 1) * $days), 'end' => $start?->addDays($p * $days - 1),
+                'start' => $start?->addMonthsNoOverflow($p - 1), 'end' => $start?->addMonthsNoOverflow($p)->subDay(),
             ];
         }
         $total = $accumulated;

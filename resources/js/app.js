@@ -153,6 +153,47 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Cronograma do engenheiro: valor de cada célula, soma da etapa (deve dar 100%), total e acumulado do mês
+    document.querySelectorAll('form[data-oc-grid]').forEach((form) => {
+        const locale = document.documentElement.lang || 'pt-BR';
+        const money = new Intl.NumberFormat(locale, { style: 'currency', currency: form.dataset.currency || 'BRL' });
+        const pct = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+        const parse = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+        const rows = [...form.querySelectorAll('[data-oc-grid-row]')];
+        const grand = rows.reduce((s, r) => s + parseFloat(r.dataset.total || '0'), 0);
+        const update = () => {
+            const perPeriod = {};
+            rows.forEach((row) => {
+                const total = parseFloat(row.dataset.total || '0');
+                let sum = 0;
+                row.querySelectorAll('[data-oc-grid-input]').forEach((input) => {
+                    const p = parse(input.value);
+                    sum += p;
+                    const value = total * p / 100;
+                    perPeriod[input.dataset.period] = (perPeriod[input.dataset.period] || 0) + value;
+                    const cell = input.parentElement.querySelector('[data-oc-grid-value]');
+                    cell.textContent = p > 0 ? money.format(value) : '';
+                    input.classList.toggle('is-invalid', p < 0 || p > 100);
+                });
+                const out = row.querySelector('[data-oc-grid-sum]');
+                out.textContent = `${pct.format(sum)}%`;
+                const ok = Math.abs(sum - 100) < 0.01;
+                out.classList.toggle('text-success', ok);
+                out.classList.toggle('text-danger', !ok && sum > 0);
+            });
+            let acc = 0;
+            form.querySelectorAll('[data-oc-grid-period]').forEach((cell) => {
+                const v = perPeriod[cell.dataset.ocGridPeriod] || 0;
+                acc += v;
+                cell.textContent = money.format(v);
+                const accCell = form.querySelector(`[data-oc-grid-acc="${cell.dataset.ocGridPeriod}"]`);
+                if (accCell) accCell.textContent = grand > 0 ? `${money.format(acc)} · ${pct.format(acc / grand * 100)}%` : money.format(acc);
+            });
+        };
+        form.addEventListener('input', update);
+        update();
+    });
+
     // Etapa 7: formulário que funciona sem internet (diário de obra)
     const offlineStatus = document.querySelector('[data-oc-offline-status]');
     document.querySelectorAll('form[data-oc-offline]').forEach((form) => {

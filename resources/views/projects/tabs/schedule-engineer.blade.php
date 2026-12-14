@@ -1,11 +1,17 @@
 {{-- Etapa 9: cronograma físico-financeiro do engenheiro, lido do Excel do orçamento (referência do previsto × realizado) --}}
 @php use App\Support\Format; @endphp
 <div class="card"><div class="card-body p-4">
-    <h2 class="h5 fw-bold mb-1">{{ __('schedule.engineer.title') }}</h2>
+    @php $canEditEngineer = $project->activeBudget()->exists() && auth()->user()->can('import', [\App\Models\Budget::class, $project]); @endphp
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-1">
+        <h2 class="h5 fw-bold mb-0">{{ __('schedule.engineer.title') }}</h2>
+        @if ($canEditEngineer)
+            <a href="{{ route('schedule.engineer.edit', $project) }}" class="btn btn-sm btn-primary"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>{{ $engineer ? __('schedule.engineer.edit') : __('schedule.engineer.fill') }}</a>
+        @endif
+    </div>
     @if (! $engineer)
-        <p class="text-body-secondary mb-0">{{ __('schedule.engineer.none') }}</p>
+        <p class="text-body-secondary mb-0">{{ $canEditEngineer ? __('schedule.engineer.none_fill') : __('schedule.engineer.none') }}</p>
     @else
-        <p class="small text-body-secondary mb-1">{{ __('schedule.engineer.help', ['sheet' => $engineer['sheet']]) }}</p>
+        <p class="small text-body-secondary mb-1">{{ $engineer['sheet'] ? __('schedule.engineer.help', ['sheet' => $engineer['sheet']]) : __('schedule.engineer.help_manual') }}</p>
         <p class="small text-body-secondary">{{ $engineer['start'] ? __('schedule.engineer.starts', ['date' => Format::date($engineer['start'])]) : __('schedule.engineer.no_start') }}</p>
         <p @class(['small', 'oc-diff-down' => $engineer['matches'], 'oc-diff-up' => ! $engineer['matches']])>
             <i @class(['bi me-1', 'bi-check-circle' => $engineer['matches'], 'bi-exclamation-triangle' => ! $engineer['matches']]) aria-hidden="true"></i>{{ $engineer['matches'] ? __('schedule.engineer.matches') : __('schedule.engineer.differs', ['schedule' => Format::money($engineer['total']), 'budget' => Format::money($engineer['budget_total'])]) }}
@@ -18,8 +24,8 @@
                         <th scope="col">{{ __('schedule.engineer.stage') }}</th>
                         <th scope="col" class="text-end">{{ __('schedule.engineer.total') }}</th>
                         @foreach ($engineer['periods'] as $p)
-                            <th scope="col" class="text-end text-nowrap">{{ __('schedule.engineer.period', ['days' => $p['period'] * $engineer['period_days']]) }}
-                                @if ($p['start'])<span class="d-block fw-normal text-body-secondary">{{ Format::date($p['start']) }}</span>@endif
+                            <th scope="col" class="text-end text-nowrap">{{ __('schedule.engineer.month', ['n' => $p['period']]) }}
+                                @if ($p['start'])<span class="d-block fw-normal text-body-secondary">{{ $p['start']->translatedFormat('M/y') }}</span>@endif
                             </th>
                         @endforeach
                     </tr>
